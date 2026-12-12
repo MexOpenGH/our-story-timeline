@@ -10,9 +10,13 @@
     "musicLibrary": {
       ".read": true,
       ".write": true,
-      "files": {
+      "tracks": {
         "$trackId": {
-          ".validate": "newData.isString() && newData.val().length <= 9000000"
+          "chunks": {
+            "$chunkId": {
+              ".validate": "newData.isString() && newData.val().length <= 524288"
+            }
+          }
         }
       }
     }

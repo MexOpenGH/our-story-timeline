@@ -6,7 +6,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         const MUSIC_STORAGE_KEY = `${STORAGE_KEY}_music_library`;
         const MUSIC_PREFERENCES_ID = '__playlist_preferences__';
         const MUSIC_DOCK_STATE_KEY = `${STORAGE_KEY}_music_dock_state`;
-        const MAX_SHARED_MUSIC_BYTES = 6 * 1024 * 1024;
+        const MAX_SHARED_MUSIC_BYTES = 24 * 1024 * 1024;
         const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
         const CARD_TILT_MIGRATION_KEY = `${STORAGE_KEY}_card_tilt_upright_v1`;
         const firebaseConfigured = Boolean(
@@ -746,18 +746,34 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             let lastAddedTrackId = '';
             let failedCount = 0;
+            const failureMessages = [];
             for (const file of validFiles) {
+                const id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                let savedLocally = false;
+                let localSaveError = null;
+                let sharedTrack = null;
+                let cloudSaveError = null;
                 try {
-                    const id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`;
-                    let sharedTrack = null;
-                    if (firebaseConfigured) {
-                        if (file.size > MAX_SHARED_MUSIC_BYTES) {
-                            throw new Error('Music files must be 6 MB or smaller to save in Firebase Realtime Database.');
-                        }
-                        const service = await getFirebaseService();
-                        sharedTrack = await service.uploadSharedMusicTrack(id, file, file.name);
-                    }
                     await storeMusicFile(file, id);
+                    savedLocally = true;
+                } catch (error) {
+                    localSaveError = error;
+                    console.error('Could not cache a music file on this device:', error);
+                }
+                if (firebaseConfigured) {
+                    if (file.size > MAX_SHARED_MUSIC_BYTES) {
+                        cloudSaveError = new Error('Music files must be 24 MB or smaller for Firebase Realtime Database.');
+                    } else {
+                        try {
+                            const service = await getFirebaseService();
+                            sharedTrack = await service.uploadSharedMusicTrack(id, file, file.name);
+                        } catch (error) {
+                            cloudSaveError = error;
+                            console.error('Could not upload a music file to Firebase Realtime Database:', error);
+                        }
+                    }
+                }
+                if (savedLocally || sharedTrack) {
                     musicTracks.push({
                         id,
                         name: file.name,
@@ -765,20 +781,23 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                         ...(sharedTrack ? { remote: true } : {})
                     });
                     lastAddedTrackId = id;
-                } catch (error) {
-                    console.error('Could not add a music file:', error);
-                    if (error.message.includes('6 MB or smaller')) showToast(error.message);
-                    else if (firebaseConfigured) showToast('Firebase music save failed. Check Realtime Database rules and storage limits.');
+                } else {
                     failedCount += 1;
+                }
+                if (firebaseConfigured && !sharedTrack && cloudSaveError) {
+                    const reason = /permission|denied/i.test(`${cloudSaveError.code || ''} ${cloudSaveError.message || ''}`)
+                        ? 'Firebase denied the upload. Publish the latest database.rules.json in Realtime Database → Rules.'
+                        : cloudSaveError.message || 'Firebase Realtime Database upload failed.';
+                    failureMessages.push(savedLocally ? `Saved on this device only. ${reason}` : reason);
+                } else if (!savedLocally && localSaveError) {
+                    failureMessages.push(localSaveError.message || 'Browser storage is full or unavailable.');
                 }
             }
             input.value = '';
             renderMusicTrackList();
             if (lastAddedTrackId) selectMusicTrack(lastAddedTrackId);
+            if (failureMessages.length) showToast(failureMessages[0]);
             else if (failedCount) showToast('Could not save the selected music');
-            if (failedCount && lastAddedTrackId) {
-                showToast(`${failedCount} music file${failedCount === 1 ? '' : 's'} could not be saved`);
-            }
         }
 
         function renderMusicTrackList() {

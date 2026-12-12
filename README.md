@@ -6,7 +6,7 @@ A React and Vite project for an interactive relationship timeline.
 
 The site uses Firebase Realtime Database to share its timeline, photos, and videos across visitors. Media is stored inline with the shared timeline, so it counts toward Realtime Database quotas. Without Firebase configuration, the site uses this browser's local storage only.
 
-Music files are stored inline in Firebase Realtime Database as data URLs, alongside their shared playlist metadata. Files up to 6 MB can be uploaded, which leaves room for Base64 encoding within Realtime Database's string-size limits. A local IndexedDB copy remains available on the device that added each song. Playback downloads the selected song from Realtime Database, so review database storage and download usage.
+Music files are stored inline in Firebase Realtime Database as chunked data URLs, alongside their shared playlist metadata. Files up to 24 MB can be uploaded; audio is split into 512 KB strings to stay below Realtime Database's per-string and per-write limits. A local IndexedDB copy remains available on the device that added each song. Playback downloads the selected song from Realtime Database, so review database storage and download usage.
 
 This project is configured for public editing: anyone can change or remove shared timeline content and upload media. The Realtime Database rules allow public reads and writes for shared music to match the app's current no-login model. Public uploads and playback consume Realtime Database storage and download quotas.
 
