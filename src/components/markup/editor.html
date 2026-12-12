@@ -125,10 +125,7 @@
                     <p class="mt-1 text-[11px] text-sand/60">Choose photos and MP4 videos. Each selection adds to your preview; remove any item before saving.</p>
                 </div>
 
-                <div>
-                    <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Photo Preview</p>
-                    <div id="newImagePreview" class="image-preview-frame" aria-live="polite"></div>
-                </div>
+                <div id="newImagePreview" class="image-preview-frame hidden" aria-hidden="true"></div>
                 <div>
                     <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Full Memory Live Preview</p>
                     <div id="newMemoryLivePreview" aria-live="polite"></div>
@@ -272,10 +269,7 @@
                         <p class="mt-1 text-[11px] text-sand/60">New photos and videos are added to the current gallery. Remove individual items in the preview.</p>
                         <button type="button" id="removeMilestonePhotoBtn" onclick="removeMilestonePhoto()" class="mt-2 text-xs text-red-300 hover:text-red-200 underline">Remove all photos and videos</button>
                     </div>
-                    <div class="sm:col-span-2">
-                        <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Photo Preview</p>
-                        <div id="editImagePreview" class="image-preview-frame" aria-live="polite"></div>
-                    </div>
+                    <div id="editImagePreview" class="image-preview-frame hidden" aria-hidden="true"></div>
                     <div class="sm:col-span-2">
                         <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Full Memory Live Preview</p>
                         <div id="editMemoryLivePreview" aria-live="polite"></div>
