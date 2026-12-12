@@ -11,7 +11,7 @@ Music files are stored inline in Firebase Realtime Database as chunked data URLs
 Firebase Authentication provides email/password sign-in and public account registration. New user accounts can view the story but cannot edit it. The admin email is reserved for the verified admin account; enter `admin` or the admin email to sign in. Admin-only controls include timeline editing, card customization, theme changes, and shared music management.
 
 1. Register a Firebase Web app and create a Realtime Database in the same project.
-2. In Firebase Authentication, enable the **Email/Password** provider and add the GitHub Pages host to **Authorized domains** if it is not already listed.
+2. Open **Authentication → Get started**, enable the **Email/Password** provider under **Sign-in method**, and add the GitHub Pages host to **Authorized domains** if it is not already listed. This initializes Firebase Authentication for the project.
 3. Create the admin user in **Authentication → Users** using the reserved admin email, then verify that email. Do not create that address through public registration.
 4. Publish `database.rules.json` in the Realtime Database **Rules** tab. Public users can read the timeline and music; writes require the verified admin email.
 5. Copy `.env.example` to `.env.local` for local development and fill in the Web app config and Realtime Database URL.

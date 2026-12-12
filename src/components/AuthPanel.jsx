@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 function messageForAuthError(error) {
   const messages = {
+    'auth/configuration-not-found': 'Firebase Authentication has not been started for this project yet. In Firebase Console, open Authentication, choose Get started, then enable Email/Password under Sign-in method.',
     'auth/email-already-in-use': 'An account already uses that email. Sign in instead.',
     'auth/invalid-credential': 'Email or password is incorrect.',
     'auth/invalid-email': 'Enter a valid email address.',
