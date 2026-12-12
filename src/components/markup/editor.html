@@ -126,8 +126,12 @@
                 </div>
 
                 <div>
-                    <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Live Preview</p>
+                    <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Photo Preview</p>
                     <div id="newImagePreview" class="image-preview-frame" aria-live="polite"></div>
+                </div>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Full Memory Live Preview</p>
+                    <div id="newMemoryLivePreview" aria-live="polite"></div>
                 </div>
 
                 <div class="pt-3 flex justify-end gap-3">
@@ -269,8 +273,12 @@
                         <button type="button" id="removeMilestonePhotoBtn" onclick="removeMilestonePhoto()" class="mt-2 text-xs text-red-300 hover:text-red-200 underline">Remove all photos and videos</button>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Live Preview</p>
+                        <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Photo Preview</p>
                         <div id="editImagePreview" class="image-preview-frame" aria-live="polite"></div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Full Memory Live Preview</p>
+                        <div id="editMemoryLivePreview" aria-live="polite"></div>
                     </div>
                     <div class="flex justify-end">
                         <button type="submit" class="memory-action-control memory-action-control--primary">Apply Memory</button>

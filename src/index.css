@@ -1083,6 +1083,43 @@
             aspect-ratio: 21 / 10;
         }
 
+        .story-card-live-preview__card {
+            overflow: hidden;
+            border: 1px solid var(--story-card-border, #3B2E29);
+            border-radius: 1.25rem;
+            background: var(--story-card-background, #0D0B0A);
+        }
+
+        .story-card-live-preview__gallery {
+            position: absolute;
+            inset: 0;
+        }
+
+        .story-card-live-preview__body {
+            padding: 1.25rem;
+            background: var(--story-card-surface, #161210);
+        }
+
+        .story-card-live-preview__body .story-card-title {
+            color: var(--story-card-title, #F4EFEA);
+            font-family: var(--story-card-heading-font, "Cormorant Garamond", Georgia, serif);
+        }
+
+        .story-card-live-preview__body .story-card-copy,
+        .story-card-live-preview__body .story-card-location {
+            color: var(--story-card-body, #C8BBAE);
+            font-family: var(--story-card-body-font, "Plus Jakarta Sans", system-ui, sans-serif);
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .story-card-live-preview__card .story-card-badge {
+            z-index: 2;
+            border: 1px solid var(--story-card-border, #3B2E29);
+            background: rgba(13, 11, 10, 0.78);
+            color: var(--story-card-accent, #D8A48F);
+        }
+
         .image-preview-placeholder {
             width: 100%;
             height: 100%;

@@ -939,6 +939,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 placeholder.style.background = `linear-gradient(145deg, ${settings.colors.accent}66, ${settings.colors.surface} 60%, ${settings.colors.background})`;
                 placeholder.style.fontFamily = STORY_CARD_FONTS.body[settings.fonts.body];
             });
+            updateStoryCardLivePreview(prefix);
         }
 
         function updateStoryCardFormColor(prefix, key, value) {
@@ -1351,6 +1352,52 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 status.textContent = 'Preparing selected media…';
                 preview.appendChild(status);
             }
+            updateStoryCardLivePreview(prefix);
+        }
+
+        function updateStoryCardLivePreview(prefix) {
+            const card = document.getElementById(`${prefix}MemoryLivePreview`);
+            const photoPreview = document.getElementById(`${prefix}ImagePreview`);
+            if (!card || !photoPreview) return;
+
+            const isNew = prefix === 'new';
+            const field = id => document.getElementById(`${isNew ? 'new' : 'editMilestone'}${id}`);
+            const settings = normalizeImageSettings({
+                galleryStyle: document.getElementById(`${prefix}GalleryStyle`).value,
+                imageOrientation: document.getElementById(`${prefix}ImageOrientation`).value,
+                imageRotation: document.getElementById(`${prefix}ImageRotation`).value,
+                imageSkew: document.getElementById(`${prefix}ImageSkew`).value,
+                cardTilt: document.getElementById(`${prefix}CardTilt`).value
+            });
+            const appearance = storyCardFormSettings[prefix] || {
+                colors: { ...STORY_CARD_DEFAULT_COLORS }, fonts: { heading: 'editorial', body: 'modern' }
+            };
+            const date = formatDateDisplay(prefix) || 'Choose a date';
+            const title = field('Title').value.trim() || 'Your memory title';
+            const location = field('Location').value.trim() || 'Our Favorite Place';
+            const story = field('Story').value.trim() || 'Your memory story will appear here as you write.';
+            const orientationClass = settings.orientation === 'portrait' ? 'memory-media-frame--portrait' : '';
+
+            card.innerHTML = `
+                <article class="memory-story-card memory-story-card--${settings.galleryStyle} story-card-live-preview__card">
+                    <div class="memory-media-frame ${orientationClass} border-b">
+                        <div class="story-card-live-preview__gallery">${photoPreview.innerHTML}</div>
+                        <span class="story-card-badge absolute top-3 left-3 rounded-full px-3 py-1 text-[10px] font-mono tracking-widest">${escapeHtml(date)}</span>
+                    </div>
+                    <div class="story-card-live-preview__body">
+                        <p class="story-card-location text-[10px] uppercase tracking-[0.2em]">${escapeHtml(location)}</p>
+                        <h3 class="story-card-title mt-2 text-xl leading-snug">${escapeHtml(title)}</h3>
+                        <p class="story-card-copy mt-2 text-sm leading-relaxed">${escapeHtml(story)}</p>
+                    </div>
+                </article>`;
+
+            const liveCard = card.querySelector('.story-card-live-preview__card');
+            applyStoryCardCustomization(liveCard, {
+                ...settings,
+                storyCardColors: appearance.colors,
+                storyCardFonts: appearance.fonts
+            });
+            card.querySelectorAll('.image-preview-remove, .image-preview-message').forEach(control => control.remove());
         }
 
         async function handleMediaFileSelection(prefix) {
@@ -2210,6 +2257,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             updateImagePreview,
             updateStoryCardColor,
             updateStoryCardFont,
+            updateStoryCardFormColor,
+            updateStoryCardFormFont,
             updateStoryCardSetting,
             saveTimelineNow
         };
@@ -2230,6 +2279,10 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 if (event.target instanceof HTMLInputElement && event.target.type === 'range') {
                     updateRangeProgress(event.target);
                 }
+            };
+            const handleStoryCardLivePreview = event => {
+                const form = event.target.closest?.('#addMilestoneForm, #editMilestoneForm');
+                if (form) updateStoryCardLivePreview(form.id === 'addMilestoneForm' ? 'new' : 'edit');
             };
 
             const initialize = async () => {
@@ -2280,6 +2333,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 window.addEventListener('scroll', handleScrollProgress, { passive: true });
                 document.addEventListener('keydown', handleTimelineKeydown);
                 document.addEventListener('input', handleRangeInput);
+                document.addEventListener('input', handleStoryCardLivePreview);
+                document.addEventListener('change', handleStoryCardLivePreview);
                 handleScrollProgress();
                 if (firebaseConfigured) {
                     const service = await getFirebaseService();
@@ -2311,6 +2366,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 window.removeEventListener('scroll', handleScrollProgress);
                 document.removeEventListener('keydown', handleTimelineKeydown);
                 document.removeEventListener('input', handleRangeInput);
+                document.removeEventListener('input', handleStoryCardLivePreview);
+                document.removeEventListener('change', handleStoryCardLivePreview);
                 if (timelineObserver) timelineObserver.disconnect();
                 if (stopSharedTimeline) stopSharedTimeline();
                 if (sharedSaveTimer) clearTimeout(sharedSaveTimer);
