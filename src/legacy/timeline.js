@@ -4,6 +4,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
         const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
+        const CARD_TILT_MIGRATION_KEY = `${STORAGE_KEY}_card_tilt_upright_v1`;
         const firebaseConfigured = Boolean(
             import.meta.env.VITE_FIREBASE_API_KEY
             && import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
@@ -19,7 +20,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             forest: { background: '#0B130E', surface: '#142019', accent: '#91B99A', secondary: '#C7D9A5', border: '#2B4633' },
             sunset: { background: '#170D0D', surface: '#241513', accent: '#E88970', secondary: '#FFC27A', border: '#4D2924' }
         };
-        const DEFAULT_CARD_TILT = -2;
+        const DEFAULT_CARD_TILT = 0;
         const IMAGE_ANGLE_LIMITS = { rotation: 15, skew: 12, cardTilt: 6 };
         // Preset labels and subtle per-photo angles are easy to customize here.
         const IMAGE_PRESETS = {
@@ -91,6 +92,24 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 else localStorage.removeItem(PENDING_SHARED_SYNC_KEY);
             } catch (error) {
                 console.error('Could not track pending shared changes:', error);
+            }
+        }
+
+        function migrateDefaultCardTilt(state) {
+            try {
+                if (localStorage.getItem(CARD_TILT_MIGRATION_KEY) === 'true') return false;
+                let migrated = false;
+                state.milestones.forEach(item => {
+                    if (Number(item.cardTilt) === -2) {
+                        item.cardTilt = 0;
+                        migrated = true;
+                    }
+                });
+                localStorage.setItem(CARD_TILT_MIGRATION_KEY, 'true');
+                return migrated;
+            } catch (error) {
+                console.warn('Could not update the default card tilt:', error);
+                return false;
             }
         }
 
@@ -1891,10 +1910,11 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                         showToast('Could not connect to the shared timeline');
                     }
                 }
+                const cardTiltMigrated = migrateDefaultCardTilt(appState);
                 setTheme(COLOR_THEMES[appState.theme] ? appState.theme : 'rose', false);
                 await hydrateSavedVideos();
                 if (!active) return;
-                if (hasPendingSharedSync()) saveState();
+                if (cardTiltMigrated || hasPendingSharedSync()) saveState();
                 else saveLocalState();
 
                 backgroundMusic.volume = Number(document.getElementById('musicVolume').value);

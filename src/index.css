@@ -553,13 +553,13 @@
         .memory-story-card {
             transform-origin: center;
             transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow var(--gallery-motion) ease, border-color var(--gallery-motion) ease;
-            transform: rotate(var(--card-tilt, -2deg));
+            transform: rotate(var(--card-tilt, 0deg));
             border: 1px solid var(--story-card-border);
             background-color: var(--story-card-background, var(--story-card-surface));
         }
 
         .memory-story-card:hover {
-            transform: rotate(var(--card-tilt, -2deg)) translateY(var(--gallery-hover-lift)) scale(var(--card-hover-scale));
+            transform: rotate(var(--card-tilt, 0deg));
             box-shadow: var(--gallery-hover-shadow);
         }
 
@@ -726,7 +726,7 @@
             border-radius: 1rem;
             background: #100d0c;
             transition: aspect-ratio 360ms ease, transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1);
-            transform: rotate(var(--card-tilt, -2deg));
+            transform: rotate(var(--card-tilt, 0deg));
         }
 
         .image-preview-frame--portrait {
