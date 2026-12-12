@@ -61,6 +61,19 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 system: 'system-ui, sans-serif'
             }
         };
+        const STORY_CARD_COLOR_LABELS = {
+            background: 'Card background',
+            surface: 'Card surface',
+            border: 'Border',
+            accent: 'Accent / badge',
+            title: 'Title',
+            body: 'Body text'
+        };
+        const STORY_CARD_FONT_LABELS = {
+            heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif' },
+            body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif' }
+        };
+        let storyCardFormSettings = { new: null, edit: null };
         let editorPreviewImages = { new: [], edit: [] };
         let editorPreviewVersion = { new: 0, edit: 0 };
         let editorPreviewPending = { new: false, edit: false };
@@ -878,6 +891,68 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             };
         }
 
+        function renderStoryCardFormAppearance(prefix, item = {}) {
+            const colors = normalizeStoryCardColors(item);
+            const fonts = normalizeStoryCardFonts(item);
+            storyCardFormSettings[prefix] = { colors, fonts };
+            const container = document.getElementById(`${prefix}StoryCardAppearance`);
+            if (!container) return;
+            container.innerHTML = `
+                <section class="story-card-form-appearance" aria-label="Card color and font settings">
+                    <h4 class="mb-3 text-xs uppercase tracking-[0.18em] text-sand">Card colors and fonts</h4>
+                    <div class="story-card-form-colors">
+                        ${Object.entries(STORY_CARD_COLOR_LABELS).map(([key, label]) => `
+                            <label class="story-card-form-color">
+                                <span>${label}</span>
+                                <input type="color" aria-label="${label}" value="${colors[key]}" oninput="updateStoryCardFormColor('${prefix}', '${key}', this.value)">
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${Object.entries(STORY_CARD_FONT_LABELS).map(([type, options]) => `
+                            <label class="flex flex-col gap-1 text-[10px] uppercase tracking-wider">
+                                ${type === 'heading' ? 'Heading font' : 'Body font'}
+                                <select class="story-card-form-font" aria-label="${type === 'heading' ? 'Heading font' : 'Body font'}" onchange="updateStoryCardFormFont('${prefix}', '${type}', this.value)">
+                                    ${Object.entries(options).map(([key, label]) => `<option value="${key}"${fonts[type] === key ? ' selected' : ''}>${label}</option>`).join('')}
+                                </select>
+                            </label>
+                        `).join('')}
+                    </div>
+                </section>`;
+            updateStoryCardFormPreview(prefix);
+        }
+
+        function updateStoryCardFormPreview(prefix) {
+            const settings = storyCardFormSettings[prefix];
+            const preview = document.getElementById(`${prefix}ImagePreview`);
+            if (!settings || !preview) return;
+            preview.style.setProperty('--story-card-background', settings.colors.background);
+            preview.style.setProperty('--story-card-surface', settings.colors.surface);
+            preview.style.setProperty('--story-card-border', settings.colors.border);
+            preview.style.setProperty('--story-card-accent', settings.colors.accent);
+            preview.style.setProperty('--story-card-title', settings.colors.title);
+            preview.style.setProperty('--story-card-body', settings.colors.body);
+            preview.style.setProperty('--story-card-heading-font', STORY_CARD_FONTS.heading[settings.fonts.heading]);
+            preview.style.setProperty('--story-card-body-font', STORY_CARD_FONTS.body[settings.fonts.body]);
+            preview.querySelectorAll('.image-preview-placeholder').forEach(placeholder => {
+                placeholder.style.color = settings.colors.body;
+                placeholder.style.background = `linear-gradient(145deg, ${settings.colors.accent}66, ${settings.colors.surface} 60%, ${settings.colors.background})`;
+                placeholder.style.fontFamily = STORY_CARD_FONTS.body[settings.fonts.body];
+            });
+        }
+
+        function updateStoryCardFormColor(prefix, key, value) {
+            if (!Object.prototype.hasOwnProperty.call(STORY_CARD_DEFAULT_COLORS, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
+            storyCardFormSettings[prefix].colors[key] = value;
+            updateStoryCardFormPreview(prefix);
+        }
+
+        function updateStoryCardFormFont(prefix, type, value) {
+            if (!STORY_CARD_FONTS[type] || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
+            storyCardFormSettings[prefix].fonts[type] = value;
+            updateStoryCardFormPreview(prefix);
+        }
+
         function applyStoryCardCustomization(card, item) {
             const colors = normalizeStoryCardColors(item);
             const fonts = normalizeStoryCardFonts(item);
@@ -1269,6 +1344,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                     ? (appState.milestones[Number(document.getElementById('editMilestoneIndex').value)] || {}).title || 'Memory'
                     : 'New memory'
             });
+            updateStoryCardFormPreview(prefix);
             if (editorPreviewPending[prefix]) {
                 const status = document.createElement('span');
                 status.className = 'image-preview-message';
@@ -1655,6 +1731,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             document.getElementById('editSignature').value = appState.signature;
             document.getElementById('editHeroSubtitle').value = appState.heroSubtitle;
             document.getElementById('editLoveLetter').value = appState.loveLetter;
+            renderStoryCardFormAppearance('new');
             updateImagePreview('new');
             renderManageList();
 
@@ -1823,6 +1900,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 imageSkew: document.getElementById('newImageSkew').value,
                 cardTilt: document.getElementById('newCardTilt').value
             });
+            const cardAppearance = storyCardFormSettings.new || {
+                colors: { ...STORY_CARD_DEFAULT_COLORS }, fonts: { heading: 'editorial', body: 'modern' }
+            };
 
             const motifs = ['solstice', 'stars', 'rings', 'horizon', 'constellation'];
             const randomMotif = motifs[appState.milestones.length % motifs.length];
@@ -1843,11 +1923,14 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 imageOrientation: imageSettings.orientation,
                 imageRotation: imageSettings.rotation,
                 imageSkew: imageSettings.skew,
-                cardTilt: imageSettings.cardTilt
+                cardTilt: imageSettings.cardTilt,
+                storyCardColors: { ...cardAppearance.colors },
+                storyCardFonts: { ...cardAppearance.fonts }
             });
             saveState();
             renderTimeline();
             document.getElementById('addMilestoneForm').reset();
+            renderStoryCardFormAppearance('new');
             document.getElementById('newMapPinDetails').open = false;
             clearEditorPreviewImages('new');
             updateImagePreview('new');
@@ -1914,6 +1997,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             document.getElementById('editImageRotation').value = imageSettings.rotation;
             document.getElementById('editImageSkew').value = imageSettings.skew;
             document.getElementById('editCardTilt').value = imageSettings.cardTilt;
+            renderStoryCardFormAppearance('edit', milestone);
             document.getElementById('editMilestonePhoto').value = '';
             clearEditorPreviewImages('edit');
             editorPreviewImages.edit = getMilestoneImages(milestone).slice(0, 3);
@@ -1970,6 +2054,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 imageSkew: document.getElementById('editImageSkew').value,
                 cardTilt: document.getElementById('editCardTilt').value
             });
+            const cardAppearance = storyCardFormSettings.edit || {
+                colors: normalizeStoryCardColors(milestone), fonts: normalizeStoryCardFonts(milestone)
+            };
             milestone.dateDisplay = formatDateDisplay('edit');
             milestone.year = document.getElementById('editMilestoneYear').value.trim();
             milestone.title = document.getElementById('editMilestoneTitle').value.trim();
@@ -1982,6 +2069,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             milestone.imageRotation = imageSettings.rotation;
             milestone.imageSkew = imageSettings.skew;
             milestone.cardTilt = imageSettings.cardTilt;
+            milestone.storyCardColors = { ...cardAppearance.colors };
+            milestone.storyCardFonts = { ...cardAppearance.fonts };
             milestone.images = images;
             milestone.image = null;
 

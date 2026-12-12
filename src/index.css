@@ -937,6 +937,55 @@
             background: var(--story-card-surface);
         }
 
+        .story-card-form-appearance {
+            padding: 1rem;
+            border: 1px solid rgba(244, 239, 234, 0.12);
+            border-radius: 1rem;
+            background: rgba(13, 11, 10, 0.35);
+        }
+
+        .story-card-form-colors {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+
+        .story-card-form-color {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            color: rgba(244, 239, 234, 0.78);
+            font-size: 0.63rem;
+        }
+
+        .story-card-form-color input[type="color"] {
+            width: 2rem;
+            height: 2rem;
+            flex: 0 0 auto;
+            padding: 2px;
+            border: 1px solid rgba(244, 239, 234, 0.18);
+            border-radius: 0.5rem;
+            background: #161210;
+            cursor: pointer;
+        }
+
+        .story-card-form-font {
+            min-height: 2.5rem;
+            padding: 0.5rem 0.65rem;
+            border: 1px solid rgba(244, 239, 234, 0.15);
+            border-radius: 0.65rem;
+            background: #100d0c;
+            color: #F4EFEA;
+        }
+
+        .story-card-form-font:focus-visible,
+        .story-card-form-color input:focus-visible {
+            outline: 2px solid var(--theme-accent, #D8A48F);
+            outline-offset: 2px;
+        }
+
         .story-card-customizer .image-preset-option.is-active,
         .story-card-customizer .image-orientation-option.is-active {
             border-color: var(--story-card-accent);
@@ -1019,9 +1068,9 @@
             width: 100%;
             aspect-ratio: 16 / 9;
             overflow: hidden;
-            border: 1px solid rgba(244, 239, 234, 0.12);
+            border: 1px solid var(--story-card-border, rgba(244, 239, 234, 0.12));
             border-radius: 1rem;
-            background: #100d0c;
+            background: var(--story-card-background, #100d0c);
             transition: aspect-ratio 360ms ease, transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1);
             transform: rotate(var(--card-tilt, 0deg));
         }
