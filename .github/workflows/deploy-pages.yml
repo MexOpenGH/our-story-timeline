@@ -52,6 +52,11 @@ jobs:
         with:
           path: dist
 
+      # Give the Actions artifact service time to expose the uploaded Pages
+      # artifact before deploy-pages looks it up.
+      - name: Wait for Pages artifact
+        run: sleep 10
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
