@@ -1,6 +1,8 @@
 import { DEFAULT_DATA } from '../data/defaultTimeline.js';
+import { serializeState } from '../utils/historyStore.js';
 // Exact Starting Timestamp: June 21, 2023 at 22:15:00
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
+        const STORAGE_KEY = 'anata_relationship_timeline_v1';
         const COLOR_THEMES = {
             rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
             ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
@@ -61,11 +63,39 @@ import { DEFAULT_DATA } from '../data/defaultTimeline.js';
         let photoViewerState = null;
 
         function loadState() {
-            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+                const parsed = JSON.parse(saved);
+                if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.milestones)) {
+                    throw new Error('Saved timeline data has an invalid format.');
+                }
+                return {
+                    ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                    ...parsed,
+                    milestones: parsed.milestones
+                };
+            } catch (error) {
+                console.warn('Could not restore timeline data:', error);
+                try {
+                    localStorage.removeItem(STORAGE_KEY);
+                } catch (cleanupError) {
+                    console.warn('Could not clear invalid timeline data:', cleanupError);
+                }
+                return JSON.parse(JSON.stringify(DEFAULT_DATA));
+            }
         }
 
         function saveState() {
-            return;
+            try {
+                localStorage.setItem(STORAGE_KEY, serializeState(appState));
+            } catch (error) {
+                console.error('Could not save timeline data:', error);
+                if (typeof showToast === 'function') {
+                    showToast('Could not save changes in this browser');
+                }
+            }
         }
 
         function openVideoDatabase() {
