@@ -54,6 +54,90 @@
             border: 1px solid rgba(244, 239, 234, 0.1);
         }
 
+        .memory-action-control {
+            display: inline-flex;
+            min-height: 2.5rem;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            padding: 0.65rem 1rem;
+            border: 1px solid rgba(244, 239, 234, 0.15);
+            border-radius: 9999px;
+            background: rgba(244, 239, 234, 0.045);
+            color: #D8CFC7;
+            cursor: pointer;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            line-height: 1.2;
+            text-align: center;
+            text-transform: uppercase;
+            transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+        }
+
+        .memory-action-control:hover:not(:disabled),
+        .memory-action-control.is-active,
+        .story-card-customizer[open] > .memory-action-control {
+            border-color: rgba(216, 164, 143, 0.7);
+            background: rgba(216, 164, 143, 0.12);
+            color: #F4EFEA;
+        }
+
+        .memory-action-control--primary {
+            border-color: var(--theme-accent, #D8A48F);
+            background: var(--theme-accent, #D8A48F);
+            color: #17110F;
+        }
+
+        .memory-action-control--primary:hover:not(:disabled) {
+            background: #E8B59F;
+            color: #17110F;
+        }
+
+        .memory-action-control--expand {
+            width: 100%;
+            justify-content: space-between;
+            list-style: none;
+            text-align: left;
+        }
+
+        .memory-action-control--expand::-webkit-details-marker {
+            display: none;
+        }
+
+        .memory-action-control__indicator {
+            color: var(--theme-accent, #D8A48F);
+            font-size: 1rem;
+            transition: transform 160ms ease;
+        }
+
+        .story-card-customizer[open] .memory-action-control__indicator {
+            transform: rotate(45deg);
+        }
+
+        .memory-action-control--compact {
+            min-height: 2rem;
+            padding: 0.4rem 0.75rem;
+            font-size: 0.58rem;
+        }
+
+        .memory-action-heading {
+            color: #F4EFEA;
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 1.4rem;
+            font-weight: 500;
+        }
+
+        .memory-action-control:focus-visible {
+            outline: 2px solid var(--theme-accent, #D8A48F);
+            outline-offset: 3px;
+        }
+
+        .memory-action-control:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
         /* Heart Particle Animation */
         @keyframes heartRise {
             0% {

@@ -440,6 +440,11 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         async function restoreMusicLibrary() {
             const audio = document.getElementById('backgroundMusic');
             const volumeInput = document.getElementById('musicVolume');
+            document.getElementById('musicPlayerNote').textContent = firebaseStorageConfigured
+                ? 'Shared with everyone through Firebase'
+                : firebaseConfigured
+                    ? 'Music stays on this device · Add Firebase Storage to share'
+                    : 'Music is saved in this browser';
             audio.volume = Number(volumeInput.value);
             let saved;
             let migrateLegacyPreferences = false;
@@ -571,6 +576,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 } catch (error) {
                     console.error('Could not add a music file:', error);
                     if (error.message.includes('50 MB or smaller')) showToast(error.message);
+                    else if (firebaseStorageConfigured) showToast('Firebase upload failed. Check Storage setup, billing, and rules.');
                     failedCount += 1;
                 }
             }
@@ -907,7 +913,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             return `
                 <details class="story-card-customizer mt-5" data-story-customizer-index="${index}" onclick="event.stopPropagation()">
-                    <summary class="text-[10px] uppercase tracking-[0.2em]">Customize this card <span aria-hidden="true">+</span></summary>
+                    <summary class="memory-action-control memory-action-control--expand">
+                        <span>Customize this card</span><span class="memory-action-control__indicator" aria-hidden="true">+</span>
+                    </summary>
                     <div class="story-card-customizer__panel mt-3 space-y-4 rounded-2xl p-4" onclick="event.stopPropagation()">
                         <div>
                             <span class="mb-2 block text-[10px] uppercase tracking-[0.18em]">Design</span>
@@ -960,7 +968,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                                 </select>
                             </label>
                         </div>
-                        <button type="button" class="image-orientation-option w-full" onclick="event.stopPropagation(); saveTimelineNow(${index})">Save card settings</button>
+                        <button type="button" class="memory-action-control memory-action-control--primary w-full" onclick="event.stopPropagation(); saveTimelineNow(${index})">Save card settings</button>
                     </div>
                 </details>`;
         }
@@ -1683,23 +1691,19 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const btnManage = document.getElementById('tabManageBtn');
 
             [addForm, detailsForm, manageTab].forEach(el => el.classList.add('hidden'));
+            const activeTab = { add: btnAdd, details: btnDetails, manage: btnManage }[tab] || btnManage;
             [btnAdd, btnDetails, btnManage].forEach(btn => {
-                btn.classList.remove('bg-rosegold', 'text-obsidian');
-                btn.classList.add('text-sand');
+                const isActive = btn === activeTab;
+                btn.classList.toggle('is-active', isActive);
+                btn.setAttribute('aria-pressed', String(isActive));
             });
 
             if (tab === 'add') {
                 addForm.classList.remove('hidden');
-                btnAdd.classList.add('bg-rosegold', 'text-obsidian');
-                btnAdd.classList.remove('text-sand');
             } else if (tab === 'details') {
                 detailsForm.classList.remove('hidden');
-                btnDetails.classList.add('bg-rosegold', 'text-obsidian');
-                btnDetails.classList.remove('text-sand');
             } else {
                 manageTab.classList.remove('hidden');
-                btnManage.classList.add('bg-rosegold', 'text-obsidian');
-                btnManage.classList.remove('text-sand');
                 renderManageList();
             }
         }
@@ -1879,7 +1883,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="moveMilestone(${idx}, -1)" title="Move up" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&uarr;</button>
                         <button onclick="moveMilestone(${idx}, 1)" title="Move down" ${idx === appState.milestones.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&darr;</button>
-                        <button onclick="openMilestoneEdit(${idx})" class="text-xs px-3 py-1.5 rounded-full bg-rosegold/10 text-rosegold hover:bg-rosegold/20 transition-colors">Edit</button>
+                        <button type="button" onclick="openMilestoneEdit(${idx})" class="memory-action-control memory-action-control--compact">Edit</button>
                         <button onclick="deleteMilestone(${idx})" class="text-xs px-3 py-1.5 rounded-full bg-red-500/10 text-red-300 hover:bg-red-500/20 transition-colors">Remove</button>
                     </div>
                 `;
