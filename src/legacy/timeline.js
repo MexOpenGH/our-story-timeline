@@ -1718,6 +1718,7 @@ import { serializeState } from '../utils/historyStore.js';
                 setTheme(COLOR_THEMES[appState.theme] ? appState.theme : 'rose', false);
                 await hydrateSavedVideos();
                 if (!active) return;
+                saveState();
 
                 backgroundMusic.volume = Number(document.getElementById('musicVolume').value);
                 backgroundMusic.addEventListener('play', handleMusicPlay);
