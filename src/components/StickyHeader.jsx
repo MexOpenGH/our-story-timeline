@@ -10,6 +10,7 @@ export default function StickyHeader() {
         <span id="activeChapterYear" className="font-serif text-lg sm:text-xl font-medium text-rosegold">2023.06.21</span>
       </div>
       <button
+        data-admin-only="true"
         type="button"
         onClick={() => window.openEditorModal()}
         className="editorial-glass hover:bg-rosegold/20 hover:border-rosegold/40 transition-all duration-300 px-4 py-2 rounded-full flex items-center gap-2 pointer-events-auto shadow-2xl text-xs sm:text-sm tracking-wider uppercase text-cream"

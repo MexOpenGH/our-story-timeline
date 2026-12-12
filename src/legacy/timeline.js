@@ -78,6 +78,18 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         let editorPreviewVersion = { new: 0, edit: 0 };
         let editorPreviewPending = { new: false, edit: false };
         let editorModalCloseTimer = null;
+        let storyAdminAccess = Boolean(window.__OUR_STORY_ADMIN__);
+
+        function isStoryAdmin() {
+            return storyAdminAccess;
+        }
+
+        function requireStoryAdmin() {
+            if (isStoryAdmin()) return true;
+            showToast('Sign in with the verified admin account to make changes');
+            return false;
+        }
+
         let photoViewerCloseTimer = null;
         let photoViewerClosing = false;
         let musicTracks = [];
@@ -156,7 +168,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
         function saveState() {
             const savedLocally = saveLocalState();
-            if (!firebaseConfigured || applyingSharedState) return;
+            if (!firebaseConfigured || applyingSharedState || !isStoryAdmin()) return;
 
             if (savedLocally) setPendingSharedSync(true);
             sharedSaveRevision += 1;
@@ -392,6 +404,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function setTheme(themeKey, persist = true) {
+            if (persist && !requireStoryAdmin()) return;
             const theme = COLOR_THEMES[themeKey];
             if (!theme) return;
 
@@ -738,6 +751,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         async function loadBackgroundMusic(event) {
+            if (!requireStoryAdmin()) return;
             const input = event.target;
             const files = Array.from(input.files || []);
             const validFiles = files.filter(file => !file.type || file.type.startsWith('audio/'));
@@ -872,6 +886,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         async function removeCurrentMusicTrack() {
+            if (!requireStoryAdmin()) return;
             const audio = document.getElementById('backgroundMusic');
             const trackId = audio.dataset.trackId;
             const index = musicTracks.findIndex(track => track.id === trackId);
@@ -1187,7 +1202,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             };
 
             return `
-                <details class="story-card-customizer mt-5" data-story-customizer-index="${index}" onclick="event.stopPropagation()">
+                <details class="story-card-customizer mt-5" data-admin-only="true" data-story-customizer-index="${index}" onclick="event.stopPropagation()">
                     <summary class="memory-action-control memory-action-control--expand">
                         <span>Customize this card</span><span class="memory-action-control__indicator" aria-hidden="true">+</span>
                     </summary>
@@ -1249,6 +1264,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function updateStoryCardSetting(index, key, value) {
+            if (!requireStoryAdmin()) return;
             const item = appState.milestones[index];
             if (!item) return;
             const structuralChange = key === 'galleryStyle' || key === 'orientation';
@@ -1289,6 +1305,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function updateStoryCardColor(index, key, value) {
+            if (!requireStoryAdmin()) return;
             if (!Object.prototype.hasOwnProperty.call(STORY_CARD_COLOR_VARIABLES, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
             const item = appState.milestones[index];
             if (!item) return;
@@ -1300,6 +1317,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function updateStoryCardFont(index, type, value) {
+            if (!requireStoryAdmin()) return;
             if (!Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS, type) || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
             const item = appState.milestones[index];
             if (!item) return;
@@ -1311,6 +1329,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         async function saveTimelineNow(index) {
+            if (!requireStoryAdmin()) return;
             if (!appState.milestones[index]) return;
             const savedLocally = saveLocalState();
             if (!firebaseConfigured) {
@@ -1977,6 +1996,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         // 6. CUSTOMIZATION MODAL (Add Memories, Upload Photos, Edit Text)
         // =================================================================
         function openEditorModal() {
+            if (!requireStoryAdmin()) return;
             if (editorModalCloseTimer) clearTimeout(editorModalCloseTimer);
             editorModalCloseTimer = null;
             document.getElementById('editCoupleNames').value = appState.coupleNames;
@@ -2141,6 +2161,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
         function handleAddMilestone(e) {
             e.preventDefault();
+            if (!requireStoryAdmin()) return;
             if (editorPreviewPending.new) {
                 showToast('Wait for photos to finish preparing');
                 return;
@@ -2203,6 +2224,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
         function handleSaveDetails(e) {
             e.preventDefault();
+            if (!requireStoryAdmin()) return;
             appState.coupleNames = document.getElementById('editCoupleNames').value.trim() || 'You & Her';
             appState.signature = document.getElementById('editSignature').value.trim() || 'Always Yours';
             appState.heroSubtitle = document.getElementById('editHeroSubtitle').value.trim();
@@ -2296,6 +2318,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
         function handleSaveMilestone(e) {
             e.preventDefault();
+            if (!requireStoryAdmin()) return;
             if (editorPreviewPending.edit) {
                 showToast('Wait for photos to finish preparing');
                 return;
@@ -2345,6 +2368,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function moveMilestone(index, direction) {
+            if (!requireStoryAdmin()) return;
             const target = index + direction;
             if (target < 0 || target >= appState.milestones.length) return;
             cancelMilestoneEdit();
@@ -2357,6 +2381,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function deleteMilestone(index) {
+            if (!requireStoryAdmin()) return;
             if (appState.milestones.length <= 1) {
                 showToast('Keep at least one memory on the timeline');
                 return;
@@ -2370,6 +2395,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function resetToDefaultTimeline() {
+            if (!requireStoryAdmin()) return;
             cancelMilestoneEdit();
             appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
             saveState();
@@ -2482,11 +2508,30 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
         export function initializeLegacyTimeline() {
             Object.assign(window, INLINE_HANDLERS);
+            document.documentElement.dataset.storyAdmin = String(isStoryAdmin());
             const stopMusicDock = initializeMusicDock();
 
             let active = true;
             let timerId = null;
             const backgroundMusic = document.getElementById('backgroundMusic');
+            const handleAuthChange = async event => {
+                storyAdminAccess = Boolean(event.detail?.isAdmin);
+                document.documentElement.dataset.storyAdmin = String(storyAdminAccess);
+                if (!storyAdminAccess) {
+                    closeEditorModal();
+                    return;
+                }
+                if (!firebaseConfigured) return;
+                try {
+                    const sharedState = await getFirebaseService().then(service => service.loadSharedTimeline());
+                    if (sharedState && Array.isArray(sharedState.milestones)) applySharedState(sharedState);
+                    else if (!sharedState) saveState();
+                } catch (error) {
+                    console.error('Could not load the shared timeline after admin sign-in:', error);
+                    showToast('Admin is signed in, but Firebase rules still need the admin access update');
+                }
+            };
+            window.addEventListener('our-story-auth-change', handleAuthChange);
             const handleMusicPlay = () => updateMusicButton(true);
             const handleMusicPause = () => updateMusicButton(false);
             const handleMusicError = () => {
@@ -2577,6 +2622,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             return () => {
                 active = false;
+                window.removeEventListener('our-story-auth-change', handleAuthChange);
                 if (timerId !== null) window.clearInterval(timerId);
                 backgroundMusic.removeEventListener('play', handleMusicPlay);
                 backgroundMusic.removeEventListener('pause', handleMusicPause);

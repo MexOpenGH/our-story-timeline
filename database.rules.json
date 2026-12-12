@@ -4,12 +4,12 @@
     ".write": false,
     "timeline": {
       ".read": true,
-      ".write": true,
+      ".write": "auth != null && auth.token.email === 'arthididmailsend@gmail.com' && auth.token.email_verified === true",
       ".validate": "newData.hasChildren(['state', 'updatedAt']) && newData.child('state').hasChildren()"
     },
     "musicLibrary": {
       ".read": true,
-      ".write": true,
+      ".write": "auth != null && auth.token.email === 'arthididmailsend@gmail.com' && auth.token.email_verified === true",
       "tracks": {
         "$trackId": {
           "chunks": {

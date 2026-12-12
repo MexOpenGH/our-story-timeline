@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html:not([data-story-admin="true"]) [data-admin-only] {
+    display: none !important;
+}
+
         /* Editorial Film Grain Overlay */
         .film-grain {
             position: fixed;

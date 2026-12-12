@@ -35,7 +35,7 @@ export default function PresentSection() {
           </div>
         </div>
         <div className="flex flex-wrap justify-center gap-4 text-xs uppercase tracking-[0.2em] text-sand/70">
-          <button type="button" onClick={() => window.openEditorModal()} className="px-5 py-2.5 rounded-full border border-cream/15 hover:border-rosegold hover:text-cream transition-colors">
+          <button data-admin-only="true" type="button" onClick={() => window.openEditorModal()} className="px-5 py-2.5 rounded-full border border-cream/15 hover:border-rosegold hover:text-cream transition-colors">
             + Add New Memory
           </button>
           <button type="button" onClick={() => window.exportStandaloneHTML()} className="px-5 py-2.5 rounded-full border border-cream/15 hover:border-rosegold hover:text-cream transition-colors">

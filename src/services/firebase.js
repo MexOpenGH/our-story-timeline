@@ -1,8 +1,18 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+} from 'firebase/auth';
 import { get, getDatabase, onValue, ref, serverTimestamp, set } from 'firebase/database';
 
 const MAX_SHARED_MUSIC_BYTES = 24 * 1024 * 1024;
 const MUSIC_DATA_CHUNK_LENGTH = 512 * 1024;
+export const ADMIN_EMAIL = 'arthididmailsend@gmail.com';
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -16,14 +26,56 @@ const config = {
 export const isFirebaseConfigured = Object.values(config).every(Boolean);
 
 let database;
+let auth;
 let sharedTimeline;
 let sharedMusicTracks;
 
 if (isFirebaseConfigured) {
   const app = getApps().length ? getApp() : initializeApp(config);
+  auth = getAuth(app);
   database = getDatabase(app);
   sharedTimeline = ref(database, 'timeline');
   sharedMusicTracks = ref(database, 'musicLibrary/tracks');
+}
+
+export function subscribeToAuthState(onUser, onError) {
+  if (!auth) {
+    onUser(null);
+    return () => {};
+  }
+  return onAuthStateChanged(auth, onUser, onError);
+}
+
+export function isAdminUser(user) {
+  return Boolean(user && user.email?.toLowerCase() === ADMIN_EMAIL && user.emailVerified);
+}
+
+export async function signInUser(emailOrUsername, password) {
+  if (!auth) throw new Error('Firebase Authentication is not configured.');
+  const entered = emailOrUsername.trim().toLowerCase();
+  const email = entered === 'admin' ? ADMIN_EMAIL : entered;
+  const credential = await signInWithEmailAndPassword(auth, email, password);
+  if (credential.user.email?.toLowerCase() === ADMIN_EMAIL && !credential.user.emailVerified) {
+    await sendEmailVerification(credential.user);
+    throw new Error('Verify the admin email from the verification link we just sent, then sign in again.');
+  }
+  return credential.user;
+}
+
+export async function registerUser(displayName, email, password) {
+  if (!auth) throw new Error('Firebase Authentication is not configured.');
+  const normalizedEmail = email.trim().toLowerCase();
+  if (normalizedEmail === ADMIN_EMAIL) {
+    throw new Error('The admin account must be created in Firebase Console; public sign-up cannot claim it.');
+  }
+  const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+  if (displayName.trim()) await updateProfile(credential.user, { displayName: displayName.trim() });
+  await sendEmailVerification(credential.user);
+  return credential.user;
+}
+
+export async function signOutUser() {
+  if (auth) await signOut(auth);
 }
 
 export async function loadSharedTimeline() {
