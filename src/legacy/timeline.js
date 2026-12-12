@@ -3,6 +3,14 @@ import { serializeState } from '../utils/historyStore.js';
 // Exact Starting Timestamp: June 21, 2023 at 22:15:00
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
+        const firebaseConfigured = Boolean(
+            import.meta.env.VITE_FIREBASE_API_KEY
+            && import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
+            && import.meta.env.VITE_FIREBASE_PROJECT_ID
+            && import.meta.env.VITE_FIREBASE_STORAGE_BUCKET
+            && import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
+            && import.meta.env.VITE_FIREBASE_APP_ID
+        );
         const COLOR_THEMES = {
             rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
             ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
@@ -55,6 +63,12 @@ import { serializeState } from '../utils/historyStore.js';
         let photoViewerClosing = false;
         let currentMusicObjectUrl = null;
         let musicTracks = [];
+        let sharedSaveTimer = null;
+        let sharedSaveRevision = 0;
+        let stopSharedTimeline = null;
+        let applyingSharedState = false;
+        const uploadedMediaCache = new Map();
+        let firebaseServicePromise = null;
         let videoDatabasePromise = null;
         let timelineObserver = null;
 
@@ -88,6 +102,22 @@ import { serializeState } from '../utils/historyStore.js';
         }
 
         function saveState() {
+            saveLocalState();
+            if (!firebaseConfigured || applyingSharedState) return;
+
+            sharedSaveRevision += 1;
+            const revision = sharedSaveRevision;
+            if (sharedSaveTimer) clearTimeout(sharedSaveTimer);
+            sharedSaveTimer = window.setTimeout(() => {
+                sharedSaveTimer = null;
+                publishSharedState(revision).catch(error => {
+                    console.error('Could not sync timeline to Firebase:', error);
+                    showToast('Could not sync changes to the shared website');
+                });
+            }, 600);
+        }
+
+        function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, serializeState(appState));
             } catch (error) {
@@ -96,6 +126,100 @@ import { serializeState } from '../utils/historyStore.js';
                     showToast('Could not save changes in this browser');
                 }
             }
+        }
+
+        function getFirebaseService() {
+            if (!firebaseServicePromise) {
+                firebaseServicePromise = import('../services/firebase.js');
+            }
+            return firebaseServicePromise;
+        }
+
+        async function uploadMediaOnce(key, blob, name) {
+            let upload = uploadedMediaCache.get(key);
+            if (!upload) {
+                upload = getFirebaseService().then(service => service.uploadSharedMedia(blob, name));
+                uploadedMediaCache.set(key, upload);
+            }
+            try {
+                return await upload;
+            } catch (error) {
+                uploadedMediaCache.delete(key);
+                throw error;
+            }
+        }
+
+        async function prepareSharedMedia(media) {
+            if (typeof media === 'string' && media.startsWith('data:')) {
+                const blob = await fetch(media).then(response => response.blob());
+                const uploaded = await uploadMediaOnce(media, blob, 'memory-photo.jpg');
+                return uploaded.url;
+            }
+            if (!media || typeof media !== 'object' || media.type !== 'video') return media;
+
+            if (media.storagePath) {
+                return {
+                    ...media,
+                    src: await getFirebaseService().then(service => service.getSharedMediaUrl(media.storagePath))
+                };
+            }
+            if (media.videoId) {
+                const video = await getStoredVideo(media.videoId);
+                if (!video) throw new Error(`Could not load ${media.name || 'a video'} for sharing.`);
+                const uploaded = await uploadMediaOnce(`video:${media.videoId}`, video, media.name || 'memory-video.mp4');
+                return {
+                    type: 'video',
+                    storagePath: uploaded.path,
+                    name: media.name || 'Video',
+                    src: uploaded.url
+                };
+            }
+            return media;
+        }
+
+        async function publishSharedState(revision) {
+            const nextState = JSON.parse(serializeState(appState));
+            for (const milestone of nextState.milestones || []) {
+                if (Array.isArray(milestone.images)) {
+                    milestone.images = await Promise.all(milestone.images.map(prepareSharedMedia));
+                }
+                if (milestone.image) {
+                    milestone.image = await prepareSharedMedia(milestone.image);
+                }
+            }
+            if (revision !== sharedSaveRevision) return;
+
+            await getFirebaseService().then(service => service.saveSharedTimeline(nextState));
+            if (revision !== sharedSaveRevision) return;
+
+            appState = nextState;
+            saveLocalState();
+            renderTimeline();
+        }
+
+        function applySharedState(state) {
+            if (!state || serializeState(state) === serializeState(appState)) return;
+            if (sharedSaveTimer) {
+                clearTimeout(sharedSaveTimer);
+                sharedSaveTimer = null;
+            }
+            sharedSaveRevision += 1;
+            applyingSharedState = true;
+            appState = {
+                ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                ...state,
+                milestones: state.milestones
+            };
+            saveLocalState();
+            hydrateSavedVideos().then(() => {
+                renderTimeline();
+                renderManageList();
+            }).catch(error => {
+                console.error('Could not apply shared timeline:', error);
+                showToast('Could not load shared changes');
+            }).finally(() => {
+                applyingSharedState = false;
+            });
         }
 
         function openVideoDatabase() {
@@ -150,11 +274,18 @@ import { serializeState } from '../utils/historyStore.js';
                 if (!Array.isArray(milestone.images)) continue;
                 const hydrated = [];
                 for (const media of milestone.images) {
-                    if (!media || media.type !== 'video' || (!media.videoId && !media.embeddedData)) {
+                    if (!media || media.type !== 'video' || (!media.videoId && !media.embeddedData && !media.storagePath)) {
                         hydrated.push(media);
                         continue;
                     }
                     try {
+                        if (media.storagePath) {
+                            hydrated.push({
+                                ...media,
+                                src: await getFirebaseService().then(service => service.getSharedMediaUrl(media.storagePath))
+                            });
+                            continue;
+                        }
                         const blob = media.embeddedData
                             ? await fetch(media.embeddedData).then(response => response.blob())
                             : await getStoredVideo(media.videoId);
@@ -425,7 +556,7 @@ import { serializeState } from '../utils/historyStore.js';
         function getMilestoneImages(item) {
             if (Array.isArray(item.images) && item.images.length) {
                 return item.images.filter(image => typeof image === 'string' && image
-                    || image && image.type === 'video' && (image.videoId || image.embeddedData));
+                    || image && image.type === 'video' && (image.videoId || image.embeddedData || image.storagePath));
             }
             return item.image ? [item.image] : [];
         }
@@ -1319,6 +1450,9 @@ import { serializeState } from '../utils/historyStore.js';
                 return readImageFile(file);
             }
             if (file.type === 'video/mp4' || /\.mp4$/i.test(file.name)) {
+                if (file.size >= 25 * 1024 * 1024) {
+                    throw new Error('MP4 videos must be smaller than 25 MB for sharing.');
+                }
                 const videoId = await storeVideoFile(file);
                 return {
                     type: 'video',
@@ -1715,6 +1849,24 @@ import { serializeState } from '../utils/historyStore.js';
             };
 
             const initialize = async () => {
+                if (!firebaseConfigured) {
+                    showToast('Cloud sharing is not configured; changes stay on this device');
+                }
+                if (firebaseConfigured) {
+                    try {
+                        const sharedState = await getFirebaseService().then(service => service.loadSharedTimeline());
+                        if (sharedState && Array.isArray(sharedState.milestones)) {
+                            appState = {
+                                ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
+                                ...sharedState,
+                                milestones: sharedState.milestones
+                            };
+                        }
+                    } catch (error) {
+                        console.error('Could not load shared timeline from Firebase:', error);
+                        showToast('Could not connect to the shared timeline');
+                    }
+                }
                 setTheme(COLOR_THEMES[appState.theme] ? appState.theme : 'rose', false);
                 await hydrateSavedVideos();
                 if (!active) return;
@@ -1742,6 +1894,20 @@ import { serializeState } from '../utils/historyStore.js';
                 document.addEventListener('keydown', handleTimelineKeydown);
                 document.addEventListener('input', handleRangeInput);
                 handleScrollProgress();
+                if (firebaseConfigured) {
+                    const service = await getFirebaseService();
+                    if (!active) return;
+                    stopSharedTimeline = service.subscribeToSharedTimeline(
+                        state => {
+                            if (state) applySharedState(state);
+                            else saveState();
+                        },
+                        error => {
+                            console.error('Shared timeline listener failed:', error);
+                            showToast('Live updates are unavailable');
+                        },
+                    );
+                }
             };
 
             initialize().catch(error => {
@@ -1759,6 +1925,8 @@ import { serializeState } from '../utils/historyStore.js';
                 document.removeEventListener('keydown', handleTimelineKeydown);
                 document.removeEventListener('input', handleRangeInput);
                 if (timelineObserver) timelineObserver.disconnect();
+                if (stopSharedTimeline) stopSharedTimeline();
+                if (sharedSaveTimer) clearTimeout(sharedSaveTimer);
                 Object.keys(INLINE_HANDLERS).forEach(name => delete window[name]);
             };
         }
