@@ -680,7 +680,10 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                     });
                 } catch (error) {
                     console.error('Could not load the shared music playlist:', error);
-                    showToast('Could not load music from Firebase');
+                    const permissionDenied = /permission_denied|permission denied/i.test(error?.message || '');
+                    showToast(permissionDenied
+                        ? 'Firebase denied music access. Publish database.rules.json in Firebase Realtime Database → Rules.'
+                        : `Could not load music from Firebase: ${error?.message || 'check your connection and database rules'}`);
                 }
             }
 
