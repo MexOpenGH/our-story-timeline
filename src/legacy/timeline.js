@@ -3,6 +3,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 // Exact Starting Timestamp: June 21, 2023 at 22:15:00
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
+        const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
         const firebaseConfigured = Boolean(
             import.meta.env.VITE_FIREBASE_API_KEY
             && import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
@@ -75,6 +76,24 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         let appState = loadState();
         let photoViewerState = null;
 
+        function hasPendingSharedSync() {
+            try {
+                return localStorage.getItem(PENDING_SHARED_SYNC_KEY) === 'true';
+            } catch (error) {
+                console.warn('Could not check pending shared changes:', error);
+                return false;
+            }
+        }
+
+        function setPendingSharedSync(pending) {
+            try {
+                if (pending) localStorage.setItem(PENDING_SHARED_SYNC_KEY, 'true');
+                else localStorage.removeItem(PENDING_SHARED_SYNC_KEY);
+            } catch (error) {
+                console.error('Could not track pending shared changes:', error);
+            }
+        }
+
         function loadState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -101,9 +120,10 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function saveState() {
-            saveLocalState();
+            const savedLocally = saveLocalState();
             if (!firebaseConfigured || applyingSharedState) return;
 
+            if (savedLocally) setPendingSharedSync(true);
             sharedSaveRevision += 1;
             const revision = sharedSaveRevision;
             if (sharedSaveTimer) clearTimeout(sharedSaveTimer);
@@ -119,11 +139,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         function saveLocalState() {
             try {
                 localStorage.setItem(STORAGE_KEY, serializeState(appState));
+                return true;
             } catch (error) {
                 console.error('Could not save timeline data:', error);
                 if (typeof showToast === 'function') {
                     showToast('Could not save changes in this browser');
                 }
+                return false;
             }
         }
 
@@ -168,6 +190,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             await getFirebaseService().then(service => service.saveSharedTimeline(nextState));
             if (revision !== sharedSaveRevision) return;
 
+            setPendingSharedSync(false);
             appState = nextState;
             await hydrateSavedVideos();
             saveLocalState();
@@ -175,7 +198,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function applySharedState(state) {
-            if (!state || serializeStateForComparison(state) === serializeStateForComparison(appState)) return;
+            if (!state || hasPendingSharedSync() || serializeStateForComparison(state) === serializeStateForComparison(appState)) return;
             if (sharedSaveTimer) {
                 clearTimeout(sharedSaveTimer);
                 sharedSaveTimer = null;
@@ -670,6 +693,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                                 </select>
                             </label>
                         </div>
+                        <button type="button" class="image-orientation-option w-full" onclick="event.stopPropagation(); saveTimelineNow(${index})">Save card settings</button>
                     </div>
                 </details>`;
         }
@@ -734,6 +758,36 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
             if (card) applyStoryCardCustomization(card, item);
             saveState();
+        }
+
+        async function saveTimelineNow(index) {
+            if (!appState.milestones[index]) return;
+            const savedLocally = saveLocalState();
+            if (!firebaseConfigured) {
+                if (savedLocally) showToast('Card settings saved on this device');
+                return;
+            }
+            if (applyingSharedState) {
+                showToast('Wait for shared changes to finish loading');
+                return;
+            }
+
+            if (sharedSaveTimer) {
+                clearTimeout(sharedSaveTimer);
+                sharedSaveTimer = null;
+            }
+            setPendingSharedSync(savedLocally);
+            sharedSaveRevision += 1;
+            const revision = sharedSaveRevision;
+            try {
+                await publishSharedState(revision);
+                if (revision === sharedSaveRevision) showToast('Card settings saved');
+            } catch (error) {
+                console.error('Could not save card settings to Firebase:', error);
+                showToast(savedLocally
+                    ? 'Could not sync settings; saved on this device'
+                    : 'Could not save settings; please try again');
+            }
         }
 
         function googleMapsSearchUrl(location) {
@@ -1796,7 +1850,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             updateImagePreview,
             updateStoryCardColor,
             updateStoryCardFont,
-            updateStoryCardSetting
+            updateStoryCardSetting,
+            saveTimelineNow
         };
 
         export function initializeLegacyTimeline() {
@@ -1824,7 +1879,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 if (firebaseConfigured) {
                     try {
                         const sharedState = await getFirebaseService().then(service => service.loadSharedTimeline());
-                        if (sharedState && Array.isArray(sharedState.milestones)) {
+                        if (sharedState && Array.isArray(sharedState.milestones) && !hasPendingSharedSync()) {
                             appState = {
                                 ...JSON.parse(JSON.stringify(DEFAULT_DATA)),
                                 ...sharedState,
@@ -1839,7 +1894,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 setTheme(COLOR_THEMES[appState.theme] ? appState.theme : 'rose', false);
                 await hydrateSavedVideos();
                 if (!active) return;
-                saveState();
+                if (hasPendingSharedSync()) saveState();
+                else saveLocalState();
 
                 backgroundMusic.volume = Number(document.getElementById('musicVolume').value);
                 backgroundMusic.addEventListener('play', handleMusicPlay);
