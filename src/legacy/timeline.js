@@ -5,6 +5,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
         const MUSIC_STORAGE_KEY = `${STORAGE_KEY}_music_library`;
         const MUSIC_PREFERENCES_ID = '__playlist_preferences__';
+        const MUSIC_DOCK_STATE_KEY = `${STORAGE_KEY}_music_dock_state`;
         const MAX_SHARED_MUSIC_BYTES = 50 * 1024 * 1024;
         const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
         const CARD_TILT_MIGRATION_KEY = `${STORAGE_KEY}_card_tilt_upright_v1`;
@@ -423,6 +424,176 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const button = document.getElementById('musicToggleButton');
             button.textContent = isPlaying ? 'Pause' : 'Play';
             button.setAttribute('aria-label', `${isPlaying ? 'Pause' : 'Play'} background music`);
+        }
+
+        function saveMusicDockState(dock) {
+            try {
+                localStorage.setItem(MUSIC_DOCK_STATE_KEY, JSON.stringify({
+                    left: Number.parseFloat(dock.style.left),
+                    top: Number.parseFloat(dock.style.top),
+                    collapsed: dock.classList.contains('is-collapsed')
+                }));
+            } catch (error) {
+                console.warn('Could not save music player position:', error);
+            }
+        }
+
+        function setMusicDockCollapsed(dock, collapsed) {
+            const button = document.getElementById('musicDockCollapseButton');
+            dock.classList.toggle('is-collapsed', collapsed);
+            button.textContent = collapsed ? '+' : '−';
+            button.setAttribute('aria-expanded', String(!collapsed));
+            button.setAttribute('aria-label', collapsed ? 'Expand music player' : 'Minimize music player');
+            button.title = collapsed ? 'Expand music player' : 'Minimize music player';
+            saveMusicDockState(dock);
+            if (window.matchMedia('(max-width: 640px)').matches) {
+                requestAnimationFrame(() => {
+                    const rect = dock.getBoundingClientRect();
+                    const margin = 12;
+                    const left = Math.max(margin, Math.min(window.innerWidth - rect.width - margin, rect.left));
+                    const top = Math.max(margin, Math.min(window.innerHeight - rect.height - margin, rect.top));
+                    dock.style.left = `${left}px`;
+                    dock.style.top = `${top}px`;
+                    dock.style.right = 'auto';
+                    dock.style.bottom = 'auto';
+                    saveMusicDockState(dock);
+                });
+            }
+        }
+
+        function toggleMusicDockCollapsed() {
+            const dock = document.getElementById('musicDock');
+            if (!dock) return;
+            setMusicDockCollapsed(dock, !dock.classList.contains('is-collapsed'));
+        }
+
+        function initializeMusicDock() {
+            const dock = document.getElementById('musicDock');
+            const handle = document.getElementById('musicDockDragHandle');
+            if (!dock || !handle) return () => {};
+            let drag = null;
+
+            const isMobile = () => window.matchMedia('(max-width: 640px)').matches;
+            const clampPosition = (left, top) => {
+                const rect = dock.getBoundingClientRect();
+                const margin = 12;
+                return {
+                    left: Math.max(margin, Math.min(window.innerWidth - rect.width - margin, left)),
+                    top: Math.max(margin, Math.min(window.innerHeight - rect.height - margin, top))
+                };
+            };
+            const applyPosition = (left, top) => {
+                const position = clampPosition(left, top);
+                dock.style.left = `${position.left}px`;
+                dock.style.top = `${position.top}px`;
+                dock.style.right = 'auto';
+                dock.style.bottom = 'auto';
+            };
+            const snapToNearestCorner = () => {
+                const rect = dock.getBoundingClientRect();
+                const margin = 12;
+                const right = Math.max(margin, window.innerWidth - rect.width - margin);
+                const bottom = Math.max(margin, window.innerHeight - rect.height - margin);
+                const corners = [
+                    { left: margin, top: margin },
+                    { left: right, top: margin },
+                    { left: margin, top: bottom },
+                    { left: right, top: bottom }
+                ];
+                const nearest = corners.reduce((best, corner) => {
+                    const distance = Math.hypot(rect.left - corner.left, rect.top - corner.top);
+                    return distance < best.distance ? { ...corner, distance } : best;
+                }, { ...corners[0], distance: Infinity });
+                applyPosition(nearest.left, nearest.top);
+                saveMusicDockState(dock);
+            };
+            const onPointerDown = event => {
+                if (!isMobile() || (event.button !== undefined && event.button !== 0)) return;
+                const rect = dock.getBoundingClientRect();
+                drag = {
+                    pointerId: event.pointerId,
+                    startX: event.clientX,
+                    startY: event.clientY,
+                    left: rect.left,
+                    top: rect.top,
+                    moved: false
+                };
+                handle.setPointerCapture(event.pointerId);
+                event.preventDefault();
+            };
+            const onPointerMove = event => {
+                if (!drag || event.pointerId !== drag.pointerId) return;
+                const deltaX = event.clientX - drag.startX;
+                const deltaY = event.clientY - drag.startY;
+                if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+                drag.moved = true;
+                event.preventDefault();
+                applyPosition(drag.left + deltaX, drag.top + deltaY);
+            };
+            const onPointerUp = event => {
+                if (!drag || event.pointerId !== drag.pointerId) return;
+                const wasDragged = drag.moved;
+                drag = null;
+                if (wasDragged) snapToNearestCorner();
+            };
+            const onKeyDown = event => {
+                const moves = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] };
+                const move = moves[event.key];
+                if (!isMobile() || !move) return;
+                event.preventDefault();
+                const rect = dock.getBoundingClientRect();
+                applyPosition(rect.left + move[0], rect.top + move[1]);
+                saveMusicDockState(dock);
+            };
+            const onResize = () => {
+                if (!isMobile()) {
+                    dock.style.left = '';
+                    dock.style.top = '';
+                    dock.style.right = '';
+                    dock.style.bottom = '';
+                    return;
+                }
+                if (dock.style.left && dock.style.top) {
+                    const rect = dock.getBoundingClientRect();
+                    applyPosition(rect.left, rect.top);
+                    saveMusicDockState(dock);
+                }
+            };
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(MUSIC_DOCK_STATE_KEY) || 'null');
+                if (saved?.collapsed) {
+                    dock.classList.add('is-collapsed');
+                    const collapseButton = document.getElementById('musicDockCollapseButton');
+                    collapseButton.textContent = '+';
+                    collapseButton.setAttribute('aria-expanded', 'false');
+                    collapseButton.setAttribute('aria-label', 'Expand music player');
+                    collapseButton.title = 'Expand music player';
+                }
+                if (isMobile() && Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
+                    requestAnimationFrame(() => {
+                        applyPosition(saved.left, saved.top);
+                        saveMusicDockState(dock);
+                    });
+                }
+            } catch (error) {
+                console.warn('Could not restore music player position:', error);
+            }
+
+            handle.addEventListener('pointerdown', onPointerDown);
+            handle.addEventListener('pointermove', onPointerMove);
+            handle.addEventListener('pointerup', onPointerUp);
+            handle.addEventListener('pointercancel', onPointerUp);
+            handle.addEventListener('keydown', onKeyDown);
+            window.addEventListener('resize', onResize);
+            return () => {
+                handle.removeEventListener('pointerdown', onPointerDown);
+                handle.removeEventListener('pointermove', onPointerMove);
+                handle.removeEventListener('pointerup', onPointerUp);
+                handle.removeEventListener('pointercancel', onPointerUp);
+                handle.removeEventListener('keydown', onKeyDown);
+                window.removeEventListener('resize', onResize);
+            };
         }
 
         async function saveMusicPreferences() {
@@ -2277,11 +2448,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             updateStoryCardFormColor,
             updateStoryCardFormFont,
             updateStoryCardSetting,
+            toggleMusicDockCollapsed,
             saveTimelineNow
         };
 
         export function initializeLegacyTimeline() {
             Object.assign(window, INLINE_HANDLERS);
+            const stopMusicDock = initializeMusicDock();
 
             let active = true;
             let timerId = null;
@@ -2385,6 +2558,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 document.removeEventListener('input', handleRangeInput);
                 document.removeEventListener('input', handleStoryCardLivePreview);
                 document.removeEventListener('change', handleStoryCardLivePreview);
+                stopMusicDock();
                 if (timelineObserver) timelineObserver.disconnect();
                 if (stopSharedTimeline) stopSharedTimeline();
                 if (sharedSaveTimer) clearTimeout(sharedSaveTimer);
