@@ -11,15 +11,15 @@
     <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Noto+Sans+Lao:wght@100..900&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Noto Sans Lao"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Lao"', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         obsidian: '#0D0B0A',
@@ -135,8 +135,8 @@
             --story-card-accent: #D8A48F;
             --story-card-title: #F4EFEA;
             --story-card-body: #C8BBAE;
-            --story-card-heading-font: "Cormorant Garamond", Georgia, serif;
-            --story-card-body-font: "Plus Jakarta Sans", system-ui, sans-serif;
+            --story-card-heading-font: "Cormorant Garamond", "Noto Sans Lao", Georgia, serif;
+            --story-card-body-font: "Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif;
             --theme-page-bg: #0D0B0A;
             --theme-surface: #161210;
             --theme-accent: #D8A48F;
@@ -1366,14 +1366,14 @@
         };
         const STORY_CARD_FONTS = {
             heading: {
-                editorial: '"Cormorant Garamond", Georgia, serif',
-                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
-                classic: 'Georgia, "Times New Roman", serif'
+                editorial: '"Cormorant Garamond", "Noto Sans Lao", Georgia, serif',
+                modern: '"Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif',
+                classic: 'Georgia, "Times New Roman", "Noto Sans Lao", serif',
             },
             body: {
-                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
-                editorial: '"Cormorant Garamond", Georgia, serif',
-                system: 'system-ui, sans-serif'
+                modern: '"Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif',
+                editorial: '"Cormorant Garamond", "Noto Sans Lao", Georgia, serif',
+                system: '"Noto Sans Lao", system-ui, sans-serif'
             }
         };
         let editorPreviewImages = { new: [], edit: [] };
@@ -1928,8 +1928,8 @@
                 body: 'Body text'
             };
             const fontOptions = {
-                heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif' },
-                body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif' }
+                heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif', notoLao: 'Noto Sans Lao' },
+                body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif', notoLao: 'Noto Sans Lao' }
             };
 
             return `

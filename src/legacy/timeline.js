@@ -51,15 +51,15 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         };
         const STORY_CARD_FONTS = {
             heading: {
-                editorial: '"Cormorant Garamond", Georgia, serif',
-                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
-                classic: 'Georgia, "Times New Roman", serif',
+                editorial: '"Cormorant Garamond", "Noto Sans Lao", Georgia, serif',
+                modern: '"Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif',
+                classic: 'Georgia, "Times New Roman", "Noto Sans Lao", serif',
                 notoLao: '"Noto Sans Lao", "Noto Sans", sans-serif'
             },
             body: {
-                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
-                editorial: '"Cormorant Garamond", Georgia, serif',
-                system: 'system-ui, sans-serif',
+                modern: '"Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif',
+                editorial: '"Cormorant Garamond", "Noto Sans Lao", Georgia, serif',
+                system: '"Noto Sans Lao", system-ui, sans-serif',
                 notoLao: '"Noto Sans Lao", "Noto Sans", sans-serif'
             }
         };

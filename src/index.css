@@ -127,7 +127,7 @@ html:not([data-story-admin="true"]) [data-admin-only] {
 
         .memory-action-heading {
             color: #F4EFEA;
-            font-family: "Cormorant Garamond", Georgia, serif;
+            font-family: "Cormorant Garamond", "Noto Sans Lao", Georgia, serif;
             font-size: 1.4rem;
             font-weight: 500;
         }
@@ -179,8 +179,8 @@ html:not([data-story-admin="true"]) [data-admin-only] {
             --story-card-accent: #D8A48F;
             --story-card-title: #F4EFEA;
             --story-card-body: #C8BBAE;
-            --story-card-heading-font: "Cormorant Garamond", Georgia, serif;
-            --story-card-body-font: "Plus Jakarta Sans", system-ui, sans-serif;
+            --story-card-heading-font: "Cormorant Garamond", "Noto Sans Lao", Georgia, serif;
+            --story-card-body-font: "Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif;
             --theme-page-bg: #0D0B0A;
             --theme-surface: #161210;
             --theme-accent: #D8A48F;
@@ -1212,13 +1212,13 @@ html:not([data-story-admin="true"]) [data-admin-only] {
 
         .story-card-live-preview__body .story-card-title {
             color: var(--story-card-title, #F4EFEA);
-            font-family: var(--story-card-heading-font, "Cormorant Garamond", Georgia, serif);
+            font-family: var(--story-card-heading-font, "Cormorant Garamond", "Noto Sans Lao", Georgia, serif);
         }
 
         .story-card-live-preview__body .story-card-copy,
         .story-card-live-preview__body .story-card-location {
             color: var(--story-card-body, #C8BBAE);
-            font-family: var(--story-card-body-font, "Plus Jakarta Sans", system-ui, sans-serif);
+            font-family: var(--story-card-body-font, "Plus Jakarta Sans", "Noto Sans Lao", system-ui, sans-serif);
             overflow-wrap: anywhere;
             white-space: pre-wrap;
         }
