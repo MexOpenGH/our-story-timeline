@@ -25,7 +25,7 @@ export default function PresentSection() {
               <p className="text-xs uppercase tracking-[0.2em] text-sand/60">Forever yours,</p>
               <p id="letterSignature" className="font-serif text-2xl text-cream mt-0.5">Always Me</p>
             </div>
-            <button id="sendHeartBtn" type="button" onClick={(event) => window.triggerHeartBurst(event)} className="group relative inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-gradient-to-r from-rosegold to-amberGlow text-obsidian font-medium text-sm tracking-wider uppercase shadow-[0_10px_30px_rgba(216,164,143,0.35)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+            <button id="sendHeartBtn" type="button" onClick={(event) => window.triggerHeartBurst(event)} className="send-heart-button group relative inline-flex items-center gap-3 px-7 py-3.5 rounded-full font-medium text-sm tracking-wider uppercase hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
               <svg className="w-5 h-5 fill-obsidian transition-transform group-hover:scale-125" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>

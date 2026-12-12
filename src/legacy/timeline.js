@@ -53,12 +53,14 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             heading: {
                 editorial: '"Cormorant Garamond", Georgia, serif',
                 modern: '"Plus Jakarta Sans", system-ui, sans-serif',
-                classic: 'Georgia, "Times New Roman", serif'
+                classic: 'Georgia, "Times New Roman", serif',
+                notoLao: '"Noto Sans Lao", "Noto Sans", sans-serif'
             },
             body: {
                 modern: '"Plus Jakarta Sans", system-ui, sans-serif',
                 editorial: '"Cormorant Garamond", Georgia, serif',
-                system: 'system-ui, sans-serif'
+                system: 'system-ui, sans-serif',
+                notoLao: '"Noto Sans Lao", "Noto Sans", sans-serif'
             }
         };
         const STORY_CARD_COLOR_LABELS = {
@@ -70,8 +72,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             body: 'Body text'
         };
         const STORY_CARD_FONT_LABELS = {
-            heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif' },
-            body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif' }
+            heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif', notoLao: 'Noto Sans Lao' },
+            body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif', notoLao: 'Noto Sans Lao' }
         };
         let storyCardFormSettings = { new: null, edit: null };
         let editorPreviewImages = { new: [], edit: [] };
@@ -1198,8 +1200,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 body: 'Body text'
             };
             const fontOptions = {
-                heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif' },
-                body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif' }
+                heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif', notoLao: 'Noto Sans Lao' },
+                body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif', notoLao: 'Noto Sans Lao' }
             };
 
             return `
@@ -1904,7 +1906,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const originX = rect.left + rect.width / 2;
             const originY = rect.top + rect.height / 2;
 
-            const colors = ['#D8A48F', '#E6B88A', '#F4EFEA', '#E88D72'];
+            const themeStyles = getComputedStyle(document.documentElement);
+            const colors = [
+                themeStyles.getPropertyValue('--theme-accent').trim(),
+                themeStyles.getPropertyValue('--theme-secondary').trim(),
+                themeStyles.getPropertyValue('--story-card-title').trim() || '#F4EFEA',
+                themeStyles.getPropertyValue('--theme-accent').trim()
+            ].filter(Boolean);
 
             for (let i = 0; i < 16; i++) {
                 const heart = document.createElement('div');

@@ -7,7 +7,7 @@ export default function TimelineSection() {
       </div>
       <div id="timelineWrapper" className="relative">
         <div className="absolute left-5 md:left-1/2 top-0 bottom-0 w-[1px] bg-cream/10 -translate-x-1/2" />
-        <div id="timelineProgressLine" className="absolute left-5 md:left-1/2 top-0 w-[2px] bg-gradient-to-b from-rosegold via-amberGlow to-rosegold timeline-glow -translate-x-1/2 transition-all duration-75" style={{ height: '0%' }} />
+        <div id="timelineProgressLine" className="timeline-progress-line absolute left-5 md:left-1/2 top-0 w-[2px] -translate-x-1/2 transition-all duration-75" style={{ height: '0%' }} />
         <div id="milestonesContainer" className="space-y-24 sm:space-y-32" />
       </div>
     </main>

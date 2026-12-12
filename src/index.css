@@ -191,6 +191,23 @@ html:not([data-story-admin="true"]) [data-admin-only] {
             background-color: var(--theme-page-bg);
         }
 
+        .timeline-progress-line {
+            background-image: linear-gradient(to bottom, var(--theme-accent), var(--theme-secondary), var(--theme-accent));
+            box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent) 55%, transparent),
+                0 0 6px color-mix(in srgb, var(--theme-secondary) 80%, transparent);
+        }
+
+        .send-heart-button {
+            color: var(--theme-page-bg);
+            background-image: linear-gradient(to right, var(--theme-accent), var(--theme-secondary));
+            box-shadow: 0 10px 30px color-mix(in srgb, var(--theme-accent) 35%, transparent);
+        }
+
+        .send-heart-button #heartCounterBadge {
+            color: var(--theme-page-bg);
+            background-color: color-mix(in srgb, var(--theme-page-bg) 16%, transparent);
+        }
+
         .text-rosegold,
         .story-card-title:hover {
             color: var(--theme-accent) !important;
