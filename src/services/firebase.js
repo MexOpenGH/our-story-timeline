@@ -65,12 +65,10 @@ export async function signInUser(emailOrUsername, password) {
 export async function registerUser(displayName, email, password) {
   if (!auth) throw new Error('Firebase Authentication is not configured.');
   const normalizedEmail = email.trim().toLowerCase();
-  if (normalizedEmail === ADMIN_EMAIL) {
-    throw new Error('The admin account must be created in Firebase Console; public sign-up cannot claim it.');
-  }
   const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
   if (displayName.trim()) await updateProfile(credential.user, { displayName: displayName.trim() });
   await sendEmailVerification(credential.user);
+  if (normalizedEmail === ADMIN_EMAIL) await signOut(auth);
   return credential.user;
 }
 

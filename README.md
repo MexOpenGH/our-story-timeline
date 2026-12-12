@@ -12,7 +12,7 @@ Firebase Authentication provides email/password sign-in and public account regis
 
 1. Register a Firebase Web app and create a Realtime Database in the same project.
 2. Open **Authentication → Get started**, enable the **Email/Password** provider under **Sign-in method**, and add the GitHub Pages host to **Authorized domains** if it is not already listed. This initializes Firebase Authentication for the project.
-3. Create the admin user in **Authentication → Users** using the reserved admin email, then verify that email. Do not create that address through public registration.
+3. Use the site's **Create account** form for the admin email, set a fresh password, and verify the email. The site signs out the unverified account; sign in after email verification to unlock admin controls.
 4. Publish `database.rules.json` in the Realtime Database **Rules** tab. Public users can read the timeline and music; writes require the verified admin email.
 5. Copy `.env.example` to `.env.local` for local development and fill in the Web app config and Realtime Database URL.
 6. In GitHub, open **Settings → Secrets and variables → Actions** and add the six `VITE_FIREBASE_*` values from `.env.example` as repository secrets. Push to `main` to deploy with shared syncing enabled.
