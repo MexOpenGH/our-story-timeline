@@ -1,0 +1,45 @@
+<audio id="backgroundMusic" loop preload="none"></audio>
+    <aside class="fixed bottom-5 left-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2 sm:left-6">
+        <details id="themePicker" class="relative">
+            <summary class="editorial-glass flex cursor-pointer list-none items-center gap-2 rounded-full px-4 py-2.5 text-xs uppercase tracking-wider text-cream shadow-2xl">
+                <span class="theme-swatch" style="background:#D8A48F" aria-hidden="true"></span>
+                <span>Color themes</span>
+            </summary>
+            <div class="editorial-glass absolute bottom-full left-0 mb-2 grid w-52 gap-1 rounded-2xl p-2 shadow-2xl">
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="rose" aria-pressed="true" onclick="setTheme('rose')">
+                    <span class="theme-swatch" style="background:#D8A48F" aria-hidden="true"></span> Rose gold
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="ocean" aria-pressed="false" onclick="setTheme('ocean')">
+                    <span class="theme-swatch" style="background:#78B7C9" aria-hidden="true"></span> Ocean blue
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="lavender" aria-pressed="false" onclick="setTheme('lavender')">
+                    <span class="theme-swatch" style="background:#B9A0D4" aria-hidden="true"></span> Lavender
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="forest" aria-pressed="false" onclick="setTheme('forest')">
+                    <span class="theme-swatch" style="background:#91B99A" aria-hidden="true"></span> Forest green
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="sunset" aria-pressed="false" onclick="setTheme('sunset')">
+                    <span class="theme-swatch" style="background:#E88970" aria-hidden="true"></span> Sunset
+                </button>
+            </div>
+        </details>
+        <div class="editorial-glass flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 shadow-2xl">
+            <label for="backgroundMusicFile" class="music-control cursor-pointer rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-cream transition-colors hover:border-rosegold hover:text-rosegold">
+                Add music
+            </label>
+            <input id="backgroundMusicFile" type="file" accept="audio/*" class="hidden" onchange="loadBackgroundMusic(event)">
+            <button id="musicToggleButton" type="button" class="music-control rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="toggleBackgroundMusic()" disabled aria-label="Play background music">
+                Play
+            </button>
+            <label class="flex items-center gap-2 text-[10px] text-sand" title="Music volume">
+                <span class="sr-only">Music volume</span>
+                <input id="musicVolume" class="music-volume w-16" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Music volume" oninput="setMusicVolume(this.value)">
+            </label>
+            <button type="button" class="back-to-top rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top">
+                Top
+            </button>
+            <span id="musicTrackName" class="hidden max-w-28 truncate text-[10px] text-sand/75 sm:inline" aria-live="polite"></span>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->

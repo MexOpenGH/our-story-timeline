@@ -1,0 +1,3110 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2023.06.21 22:15 — Our Story</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#0D0B0A',
+                        espresso: '#161210',
+                        charcoal: '#1F1A17',
+                        cream: '#F4EFEA',
+                        sand: '#C8BBAE',
+                        rosegold: '#D8A48F',
+                        amberGlow: '#E6B88A',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 8s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Editorial Film Grain Overlay */
+        .film-grain {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.045;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D0B0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #382E29;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D8A48F;
+        }
+
+        /* Scrollytelling Reveal Transitions */
+        .milestone-card {
+            opacity: 0;
+            transform: translateY(45px) scale(0.97);
+            transition: opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1), 
+                        transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .milestone-card.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Glowing Timeline Thread */
+        .timeline-glow {
+            box-shadow: 0 0 18px rgba(216, 164, 143, 0.55), 0 0 6px rgba(230, 184, 138, 0.8);
+        }
+
+        /* Glassmorphism Pill */
+        .editorial-glass {
+            background: rgba(22, 18, 16, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(244, 239, 234, 0.1);
+        }
+
+        /* Heart Particle Animation */
+        @keyframes heartRise {
+            0% {
+                transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.3) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            animation: heartRise 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        html,
+        body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        /* Tune hover motion here; story-card colors and fonts are overridden per card. */
+        :root {
+            --gallery-hover-lift: -4px;
+            --gallery-hover-scale: 1.035;
+            --gallery-hover-shadow: 0 16px 30px rgba(0, 0, 0, 0.4);
+            --gallery-motion: 320ms;
+            --card-hover-scale: 1.012;
+            --story-page-bg: #0D0B0A;
+            --story-card-surface: #161210;
+            --story-card-border: #3B2E29;
+            --story-card-accent: #D8A48F;
+            --story-card-title: #F4EFEA;
+            --story-card-body: #C8BBAE;
+            --story-card-heading-font: "Cormorant Garamond", Georgia, serif;
+            --story-card-body-font: "Plus Jakarta Sans", system-ui, sans-serif;
+            --theme-page-bg: #0D0B0A;
+            --theme-surface: #161210;
+            --theme-accent: #D8A48F;
+            --theme-secondary: #E6B88A;
+        }
+
+        body {
+            background-color: var(--theme-page-bg);
+        }
+
+        .text-rosegold,
+        .story-card-title:hover {
+            color: var(--theme-accent) !important;
+        }
+
+        .text-amberGlow {
+            color: var(--theme-secondary) !important;
+        }
+
+        .bg-rosegold {
+            background-color: var(--theme-accent) !important;
+        }
+
+        .bg-obsidian {
+            background-color: var(--theme-page-bg) !important;
+        }
+
+        .bg-espresso,
+        .memory-story-card {
+            background-color: var(--theme-surface);
+        }
+
+        .border-rosegold {
+            border-color: var(--theme-accent) !important;
+        }
+
+        .timeline-glow {
+            box-shadow: 0 0 18px color-mix(in srgb, var(--theme-accent) 55%, transparent),
+                0 0 6px color-mix(in srgb, var(--theme-secondary) 80%, transparent);
+        }
+
+        .theme-swatch {
+            width: 1.15rem;
+            height: 1.15rem;
+            flex: 0 0 auto;
+            border: 2px solid rgba(244, 239, 234, 0.45);
+            border-radius: 9999px;
+        }
+
+        .theme-option[aria-pressed="true"] {
+            border-color: var(--theme-accent);
+            color: var(--theme-accent);
+            background: rgba(244, 239, 234, 0.08);
+        }
+
+        .theme-option {
+            color: #F4EFEA;
+        }
+
+        .theme-option:focus-visible,
+        .music-control:focus-visible,
+        .music-volume:focus-visible,
+        .back-to-top:focus-visible {
+            outline: 2px solid var(--theme-accent);
+            outline-offset: 3px;
+        }
+
+        .music-volume {
+            accent-color: var(--theme-accent);
+        }
+
+        .date-time-input {
+            color-scheme: dark;
+        }
+
+        @keyframes windowsSlideFadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(24px) scale(0.985);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes windowsBackdropFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes windowsSlideFadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(20px) scale(0.985);
+            }
+        }
+
+        @keyframes windowsBackdropFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .windows-slide-overlay {
+            animation: windowsBackdropFadeIn 220ms ease-out both;
+        }
+
+        .windows-slide-overlay.windows-slide-exit {
+            animation: windowsBackdropFadeOut 220ms ease-in both;
+        }
+
+        .windows-slide-panel {
+            animation: windowsSlideFadeIn 360ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+        }
+
+        .windows-slide-panel.windows-slide-exit {
+            animation: windowsSlideFadeOut 260ms cubic-bezier(0.4, 0, 0.8, 0.3) both;
+        }
+
+        .memory-media-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            transition: aspect-ratio 360ms ease;
+        }
+
+        .memory-media-frame--portrait {
+            aspect-ratio: 4 / 5;
+        }
+
+        .memory-media-frame--triptych {
+            aspect-ratio: 21 / 10;
+        }
+
+        .memory-gallery {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .memory-gallery--one {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .memory-gallery--two {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .memory-gallery--three {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .memory-gallery--feature {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(2, minmax(0, 1fr));
+        }
+
+        .memory-gallery--triptych {
+            display: block;
+            background: #0D0B0A;
+        }
+
+        .memory-gallery--triptych .memory-gallery__photo {
+            position: absolute;
+            height: 68%;
+        }
+
+        .memory-gallery--triptych .memory-gallery__photo:first-child {
+            top: 32%;
+            left: 0;
+            width: 26%;
+        }
+
+        .memory-gallery--triptych .memory-gallery__photo:nth-child(2) {
+            top: 0;
+            left: 28%;
+            width: 31%;
+        }
+
+        .memory-gallery--triptych .memory-gallery__photo:last-child {
+            top: 32%;
+            left: 61%;
+            width: 39%;
+        }
+
+        .memory-gallery--clean {
+            gap: 5px;
+            background: #100d0c;
+        }
+
+        .memory-gallery--dynamic {
+            inset: 12px;
+            display: block;
+            background: linear-gradient(135deg, rgba(216, 164, 143, 0.1), rgba(13, 11, 10, 0.9));
+        }
+
+        .memory-gallery--dynamic .memory-gallery__photo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 65%;
+            height: 60%;
+            border: 1px solid var(--story-card-border, rgba(244, 239, 234, 0.22));
+            border-radius: 0.9rem;
+            background: #171210;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+            transform: translate(calc(-50% + var(--fan-offset-x, 0%)), -50%) rotate(var(--fan-offset-rotate, 0deg));
+            transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow var(--gallery-motion) ease;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--one .memory-gallery__photo {
+            width: 76%;
+            height: 72%;
+            --fan-offset-rotate: -2deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--two .memory-gallery__photo:first-child {
+            z-index: 1;
+            --fan-offset-x: -10%;
+            --fan-offset-rotate: -6deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--two .memory-gallery__photo:last-child {
+            z-index: 2;
+            --fan-offset-x: 10%;
+            --fan-offset-rotate: 6deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--three .memory-gallery__photo:first-child {
+            z-index: 1;
+            --fan-offset-x: -10%;
+            --fan-offset-rotate: -6deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--three .memory-gallery__photo:nth-child(2) {
+            z-index: 3;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--three .memory-gallery__photo:last-child {
+            z-index: 2;
+            --fan-offset-x: 10%;
+            --fan-offset-rotate: 6deg;
+        }
+
+        .memory-gallery--dynamic .memory-gallery__photo:hover {
+            z-index: 5;
+            transform: translate(calc(-50% + var(--fan-offset-x, 0%)), calc(-50% + var(--gallery-hover-lift))) rotate(var(--fan-offset-rotate, 0deg)) scale(var(--gallery-hover-scale));
+            box-shadow: var(--gallery-hover-shadow);
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait .memory-gallery__photo {
+            width: 70%;
+            height: 70%;
+            transform: translate(-50%, calc(-50% + var(--fan-offset-y, 0%))) rotate(var(--fan-offset-rotate, 0deg));
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--one .memory-gallery__photo {
+            width: 82%;
+            height: 82%;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--two .memory-gallery__photo:first-child,
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--three .memory-gallery__photo:first-child {
+            --fan-offset-x: 0%;
+            --fan-offset-y: -9%;
+            --fan-offset-rotate: -6deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--two .memory-gallery__photo:last-child,
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--three .memory-gallery__photo:last-child {
+            --fan-offset-x: 0%;
+            --fan-offset-y: 9%;
+            --fan-offset-rotate: 6deg;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait.memory-gallery--three .memory-gallery__photo:nth-child(2) {
+            --fan-offset-y: 0%;
+        }
+
+        .memory-gallery--dynamic.memory-gallery--portrait .memory-gallery__photo:hover {
+            transform: translate(-50%, calc(-50% + var(--fan-offset-y, 0%) + var(--gallery-hover-lift))) rotate(var(--fan-offset-rotate, 0deg)) scale(var(--gallery-hover-scale));
+        }
+
+        .memory-gallery--framed {
+            gap: 8px;
+            padding: 10px;
+            background: #100d0c;
+        }
+
+        .memory-gallery--framed.memory-gallery--one,
+        .memory-gallery--framed.memory-gallery--two,
+        .memory-gallery--framed.memory-gallery--three {
+            border: 1px solid var(--story-card-border, rgba(244, 239, 234, 0.16));
+        }
+
+        .memory-gallery__photo {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            cursor: zoom-in;
+            transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow var(--gallery-motion) ease;
+            transform-origin: center;
+        }
+
+        .memory-gallery__photo:hover {
+            z-index: 5;
+            transform: translateY(var(--gallery-hover-lift)) scale(var(--gallery-hover-scale));
+            box-shadow: var(--gallery-hover-shadow);
+        }
+
+        .memory-gallery__photo:focus-visible {
+            outline: 2px solid #D8A48F;
+            outline-offset: -2px;
+        }
+
+        .memory-gallery__photo--tall {
+            grid-row: span 2;
+        }
+
+        .memory-gallery--framed .memory-gallery__photo {
+            padding: 7px;
+            border: 1px solid var(--story-card-border, rgba(244, 239, 234, 0.2));
+            background: #211a17;
+        }
+
+        .memory-gallery__photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: rotate(var(--photo-rotate, 0deg)) skewY(var(--photo-skew, 0deg)) scale(var(--preset-image-scale, 1));
+            transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1);
+        }
+
+        .memory-gallery__photo video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .memory-gallery--dynamic .memory-gallery__photo img {
+            --preset-image-scale: 1.08;
+        }
+
+        .memory-gallery__shade {
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            transition: background-color 200ms;
+        }
+
+        .memory-gallery__photo:hover .memory-gallery__shade {
+            background: rgba(13, 11, 10, 0.15);
+        }
+
+        .memory-story-card {
+            transform-origin: center;
+            transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow var(--gallery-motion) ease, border-color var(--gallery-motion) ease;
+            transform: rotate(var(--card-tilt, -2deg));
+            border: 1px solid var(--story-card-border);
+            background-color: var(--story-card-surface);
+        }
+
+        .memory-story-card:hover {
+            transform: rotate(var(--card-tilt, -2deg)) translateY(var(--gallery-hover-lift)) scale(var(--card-hover-scale));
+            box-shadow: var(--gallery-hover-shadow);
+        }
+
+        .memory-story-card--dynamic .memory-gallery--dynamic {
+            border: 1px solid var(--story-card-border);
+            border-radius: 1rem;
+        }
+
+        .memory-story-card--framed .memory-media-frame {
+            padding: 10px;
+            background: var(--story-card-surface);
+        }
+
+        .memory-story-card--framed .memory-gallery {
+            border: 1px solid var(--story-card-border);
+        }
+
+        .story-card-location {
+            color: var(--story-card-body);
+            opacity: 0.78;
+        }
+
+        .story-card-location svg,
+        .story-card-badge,
+        .story-card-customizer summary {
+            color: var(--story-card-accent);
+        }
+
+        .story-card-location a:hover,
+        .memory-story-card:hover .story-card-title {
+            color: var(--story-card-accent);
+        }
+
+        .story-card-location a:focus-visible {
+            outline: 2px solid var(--story-card-accent);
+            outline-offset: 2px;
+        }
+
+        .story-card-title {
+            color: var(--story-card-title);
+            font-family: var(--story-card-heading-font);
+        }
+
+        .story-card-copy {
+            color: var(--story-card-body);
+            font-family: var(--story-card-body-font);
+        }
+
+        .story-card-badge {
+            border-color: var(--story-card-border);
+            color: var(--story-card-accent);
+        }
+
+        .story-card-view-button {
+            color: var(--story-card-accent);
+        }
+
+        .story-card-view-button:hover {
+            filter: brightness(1.15);
+        }
+
+        .story-card-customizer {
+            color: var(--story-card-body);
+            font-family: var(--story-card-body-font);
+        }
+
+        .story-card-customizer summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .story-card-customizer summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .story-card-customizer__panel {
+            border: 1px solid var(--story-card-border);
+            background: var(--story-card-surface);
+        }
+
+        .story-card-customizer .image-preset-option.is-active,
+        .story-card-customizer .image-orientation-option.is-active {
+            border-color: var(--story-card-accent);
+            color: var(--story-card-title);
+        }
+
+        .story-card-customizer input[type="range"] {
+            accent-color: var(--story-card-accent);
+        }
+
+        .story-card-customizer input[type="color"] {
+            width: 2rem;
+            height: 2rem;
+            padding: 2px;
+            border: 1px solid var(--story-card-border);
+            border-radius: 0.5rem;
+            background: var(--story-card-surface);
+            cursor: pointer;
+        }
+
+        .story-card-customizer select {
+            border: 1px solid var(--story-card-border);
+            border-radius: 0.5rem;
+            background: var(--story-card-surface);
+            color: var(--story-card-title);
+        }
+
+        .image-preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+
+        .image-preset-option {
+            min-width: 0;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid rgba(244, 239, 234, 0.12);
+            border-radius: 0.9rem;
+            background: rgba(13, 11, 10, 0.55);
+            color: #C8BBAE;
+            text-align: left;
+            transition: transform var(--gallery-motion) ease, border-color var(--gallery-motion) ease, box-shadow var(--gallery-motion) ease, color var(--gallery-motion) ease;
+        }
+
+        .image-preset-option:hover {
+            transform: translateY(-2px);
+            border-color: rgba(216, 164, 143, 0.5);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .image-preset-option.is-active {
+            border-color: #D8A48F;
+            background: rgba(216, 164, 143, 0.12);
+            color: #F4EFEA;
+        }
+
+        .image-preset-option:focus-visible,
+        .image-orientation-option:focus-visible {
+            outline: 2px solid #D8A48F;
+            outline-offset: 2px;
+        }
+
+        .image-orientation-option {
+            flex: 1;
+            border: 1px solid rgba(244, 239, 234, 0.12);
+            border-radius: 0.75rem;
+            padding: 0.65rem 0.75rem;
+            color: #C8BBAE;
+            transition: border-color var(--gallery-motion) ease, background-color var(--gallery-motion) ease, color var(--gallery-motion) ease;
+        }
+
+        .image-orientation-option.is-active {
+            border-color: #D8A48F;
+            background: rgba(216, 164, 143, 0.12);
+            color: #F4EFEA;
+        }
+
+        .image-preview-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border: 1px solid rgba(244, 239, 234, 0.12);
+            border-radius: 1rem;
+            background: #100d0c;
+            transition: aspect-ratio 360ms ease, transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1);
+            transform: rotate(var(--card-tilt, -2deg));
+        }
+
+        .image-preview-frame--portrait {
+            aspect-ratio: 4 / 5;
+        }
+
+        .image-preview-frame--triptych {
+            aspect-ratio: 21 / 10;
+        }
+
+        .image-preview-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(244, 239, 234, 0.55);
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            background: linear-gradient(145deg, rgba(216, 164, 143, 0.28), rgba(44, 36, 54, 0.75) 55%, rgba(13, 11, 10, 0.95));
+        }
+
+        .image-preview-message {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: rgba(244, 239, 234, 0.65);
+            font-size: 0.7rem;
+            letter-spacing: 0.16em;
+            text-align: center;
+        }
+
+        .image-preview-remove {
+            position: absolute;
+            top: 0.35rem;
+            right: 0.35rem;
+            z-index: 6;
+            display: inline-flex;
+            width: 1.65rem;
+            height: 1.65rem;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(244, 239, 234, 0.3);
+            border-radius: 9999px;
+            background: rgba(13, 11, 10, 0.88);
+            color: #F4EFEA;
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .image-preview-remove:hover {
+            border-color: #D8A48F;
+            color: #D8A48F;
+        }
+
+        @media (max-width: 640px) {
+            .memory-media-frame--triptych,
+            .image-preview-frame--triptych {
+                aspect-ratio: 16 / 9;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .windows-slide-overlay,
+            .windows-slide-panel,
+            .windows-slide-overlay.windows-slide-exit,
+            .windows-slide-panel.windows-slide-exit {
+                animation-duration: 1ms;
+            }
+
+            .memory-media-frame,
+            .image-preview-frame,
+            .memory-gallery__photo,
+            .memory-gallery__photo img,
+            .memory-story-card,
+            .image-preset-option,
+            .image-orientation-option {
+                transition-duration: 1ms;
+            }
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-cream font-sans antialiased selection:bg-rosegold/30 selection:text-cream overflow-x-hidden">
+
+    <!-- Subtle Editorial Film Grain -->
+    <div class="film-grain"></div>
+
+    <!-- Ambient Warm Glows -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-40 -left-40 w-[34rem] h-[34rem] bg-rosegold/10 rounded-full blur-[130px] animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -right-40 w-[30rem] h-[30rem] bg-amberGlow/10 rounded-full blur-[140px] animate-pulse-slow" style="animation-delay: 2s;"></div>
+        <div class="absolute -bottom-40 left-1/3 w-[36rem] h-[36rem] bg-rosegold/10 rounded-full blur-[150px] animate-pulse-slow" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Floating Chapter & Date Indicator Pill (Appears on Scroll) -->
+    <header id="stickyHeader" class="fixed top-5 left-0 right-0 z-40 px-4 sm:px-8 flex items-center justify-between pointer-events-none transition-all duration-500 opacity-0 -translate-y-4">
+        <div class="editorial-glass px-4 py-2 rounded-full flex items-center gap-3 pointer-events-auto shadow-2xl">
+            <span class="w-2 h-2 rounded-full bg-rosegold animate-ping"></span>
+            <span id="coupleTitleBadge" class="font-serif italic text-base sm:text-lg tracking-wide text-cream">You &amp; Her</span>
+        </div>
+
+        <!-- Dynamic Chapter Pill -->
+        <div class="editorial-glass px-5 py-2 rounded-full flex items-center gap-3 pointer-events-auto shadow-2xl">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-sand/70 hidden sm:inline">Chapter</span>
+            <span id="activeChapterYear" class="font-serif text-lg sm:text-xl font-medium text-rosegold">2023.06.21</span>
+        </div>
+
+        <!-- Customize / Add Memory Button -->
+        <button onclick="openEditorModal()" class="editorial-glass hover:bg-rosegold/20 hover:border-rosegold/40 transition-all duration-300 px-4 py-2 rounded-full flex items-center gap-2 pointer-events-auto shadow-2xl text-xs sm:text-sm tracking-wider uppercase text-cream">
+            <svg class="w-4 h-4 text-rosegold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="hidden sm:inline">Personalize</span>
+        </button>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- HERO SECTION: Full-Bleed Sticky Scrollytelling Opener                 -->
+    <!-- ===================================================================== -->
+    <section id="heroSection" class="relative min-h-screen flex flex-col justify-between items-center px-6 py-10 sm:py-14 z-10 border-b border-cream/10">
+        <!-- Top Editorial Meta -->
+        <div class="w-full max-w-6xl flex justify-between items-center text-[11px] sm:text-xs uppercase tracking-[0.25em] text-sand/75">
+            <span>Archive of Us</span>
+            <span class="font-mono text-rosegold">22:15:00 ICT</span>
+            <button onclick="openEditorModal()" class="hover:text-rosegold transition-colors underline underline-offset-4 decoration-rosegold/40">
+                Edit Story
+            </button>
+        </div>
+
+        <!-- Center Editorial Hero Title & Live Counter -->
+        <div class="max-w-4xl mx-auto text-center my-auto py-12">
+            <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-rosegold/30 bg-rosegold/5 mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-rosegold"></span>
+                <span class="text-xs sm:text-sm tracking-[0.28em] uppercase text-rosegold font-medium">2023 . 06 . 21 &mdash; 22:15</span>
+            </div>
+
+            <h1 id="heroHeadline" class="font-serif text-5xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[0.98] text-cream mb-6">
+                Where Our Story <span class="italic text-rosegold font-light">Began</span>
+            </h1>
+
+            <p id="heroSubtitle" class="max-w-xl mx-auto text-sand/85 text-base sm:text-lg font-light leading-relaxed mb-12">
+                Every second since that quiet night at 22:15 has unfolded into my favorite chapter. Scroll down to walk through our moments together.
+            </p>
+
+            <!-- Real-Time Ticking Counter Since 2023/06/21 22:15 -->
+            <div class="editorial-glass rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto shadow-[0_25px_70px_rgba(0,0,0,0.65)]">
+                <p class="text-[11px] uppercase tracking-[0.28em] text-sand/70 mb-5">Time Elapsed Since 2023/06/21 22:15</p>
+                
+                <div class="grid grid-cols-5 gap-2 sm:gap-4 text-center">
+                    <div class="bg-obsidian/60 rounded-2xl py-3 sm:py-4 px-1 border border-cream/5">
+                        <div id="countYears" class="font-serif text-3xl sm:text-5xl text-cream font-medium">0</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-rosegold mt-1">Years</div>
+                    </div>
+                    <div class="bg-obsidian/60 rounded-2xl py-3 sm:py-4 px-1 border border-cream/5">
+                        <div id="countDays" class="font-serif text-3xl sm:text-5xl text-cream font-medium">0</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-rosegold mt-1">Days</div>
+                    </div>
+                    <div class="bg-obsidian/60 rounded-2xl py-3 sm:py-4 px-1 border border-cream/5">
+                        <div id="countHours" class="font-serif text-3xl sm:text-5xl text-cream font-medium">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-rosegold mt-1">Hours</div>
+                    </div>
+                    <div class="bg-obsidian/60 rounded-2xl py-3 sm:py-4 px-1 border border-cream/5">
+                        <div id="countMinutes" class="font-serif text-3xl sm:text-5xl text-cream font-medium">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-rosegold mt-1">Mins</div>
+                    </div>
+                    <div class="bg-obsidian/60 rounded-2xl py-3 sm:py-4 px-1 border border-rosegold/25">
+                        <div id="countSeconds" class="font-serif text-3xl sm:text-5xl text-amberGlow font-medium">00</div>
+                        <div class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-rosegold mt-1">Secs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Cue -->
+        <a href="#timelineStart" class="group flex flex-col items-center gap-3 text-sand/70 hover:text-cream transition-colors cursor-pointer">
+            <span class="text-[11px] uppercase tracking-[0.3em]">Scroll to Begin</span>
+            <div class="w-[1px] h-12 bg-cream/15 relative overflow-hidden">
+                <div class="w-full h-1/2 bg-rosegold animate-bounce"></div>
+            </div>
+        </a>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCROLLYTELLING VERTICAL TIMELINE SECTION                              -->
+    <!-- ===================================================================== -->
+    <main id="timelineStart" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 pt-24 pb-32">
+        
+        <!-- Section Intro -->
+        <div class="text-center max-w-xl mx-auto mb-24">
+            <span class="text-xs uppercase tracking-[0.3em] text-rosegold block mb-3">Chronicle</span>
+            <h2 class="font-serif text-4xl sm:text-5xl text-cream font-normal">Moments Frozen in Time</h2>
+        </div>
+
+        <!-- Timeline Wrapper with Central Glowing Thread -->
+        <div id="timelineWrapper" class="relative">
+            
+            <!-- Background Static Track Line (Left on mobile, Center on desktop) -->
+            <div class="absolute left-5 md:left-1/2 top-0 bottom-0 w-[1px] bg-cream/10 -translate-x-1/2"></div>
+            
+            <!-- Dynamic Scroll-Driven Glowing Progress Line -->
+            <div id="timelineProgressLine" class="absolute left-5 md:left-1/2 top-0 w-[2px] bg-gradient-to-b from-rosegold via-amberGlow to-rosegold timeline-glow -translate-x-1/2 transition-all duration-75" style="height: 0%;"></div>
+
+            <!-- Milestones Container (Populated dynamically via JS) -->
+            <div id="milestonesContainer" class="space-y-24 sm:space-y-32">
+                <!-- Cards injected here -->
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- ENDING SECTION: "AND NOW..." PRESENT MOMENT & LOVE LETTER             -->
+    <!-- ===================================================================== -->
+    <section id="presentSection" class="relative z-10 py-28 sm:py-36 px-6 border-t border-cream/10 bg-gradient-to-b from-obsidian via-espresso to-obsidian">
+        <div class="max-w-3xl mx-auto text-center">
+            
+            <!-- Glowing Present Node -->
+            <div class="relative inline-flex items-center justify-center mb-10">
+                <span class="absolute w-16 h-16 rounded-full bg-rosegold/20 animate-ping"></span>
+                <span class="relative w-5 h-5 rounded-full bg-rosegold timeline-glow border-2 border-cream"></span>
+            </div>
+
+            <p class="text-xs uppercase tracking-[0.32em] text-rosegold mb-3">And Now &mdash; The Present Moment</p>
+            <div id="liveNowClock" class="font-mono text-sm sm:text-base text-sand/80 tracking-widest mb-8">
+                Loading current timestamp...
+            </div>
+
+            <h2 class="font-serif text-4xl sm:text-6xl text-cream font-normal leading-tight mb-8">
+                Still Choosing You, <span class="italic text-rosegold">Every Single Day.</span>
+            </h2>
+
+            <!-- Love Letter Reveal Card -->
+            <div class="editorial-glass rounded-3xl p-8 sm:p-12 text-left relative overflow-hidden shadow-2xl mb-12">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-rosegold/10 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="flex items-center justify-between border-b border-cream/10 pb-5 mb-6">
+                    <span class="font-serif italic text-2xl text-rosegold">A Note For You</span>
+                    <span class="text-xs uppercase tracking-[0.2em] text-sand/60">2023 &rarr; Forever</span>
+                </div>
+
+                <p id="loveLetterBody" class="font-serif text-xl sm:text-2xl leading-relaxed text-cream/95 italic mb-8">
+                    "Looking back at 2023/06/21 at 22:15, I had no idea how deeply you would become my home. Through every season, late-night talk, and quiet laugh, you have turned ordinary days into the best memories of my life. Here is to everything we have built—and every chapter still waiting for us."
+                </p>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+                    <div>
+                        <p class="text-xs uppercase tracking-[0.2em] text-sand/60">Forever yours,</p>
+                        <p id="letterSignature" class="font-serif text-2xl text-cream mt-0.5">Always Me</p>
+                    </div>
+
+                    <!-- Interactive Send a Heart Particle Burst Button -->
+                    <button id="sendHeartBtn" onclick="triggerHeartBurst(event)" class="group relative inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-gradient-to-r from-rosegold to-amberGlow text-obsidian font-medium text-sm tracking-wider uppercase shadow-[0_10px_30px_rgba(216,164,143,0.35)] hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
+                        <svg class="w-5 h-5 fill-obsidian transition-transform group-hover:scale-125" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span>Send a Heart</span>
+                        <span id="heartCounterBadge" class="ml-1 px-2 py-0.5 rounded-full bg-obsidian/15 text-xs font-mono">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Controls -->
+            <div class="flex flex-wrap justify-center gap-4 text-xs uppercase tracking-[0.2em] text-sand/70">
+                <button onclick="openEditorModal()" class="px-5 py-2.5 rounded-full border border-cream/15 hover:border-rosegold hover:text-cream transition-colors">
+                    + Add New Memory
+                </button>
+                <button onclick="exportStandaloneHTML()" class="px-5 py-2.5 rounded-full border border-cream/15 hover:border-rosegold hover:text-cream transition-colors">
+                    Download Our Webpage
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CUSTOMIZATION & ADD MEMORY MODAL (Personalize Right in Browser)       -->
+    <!-- ===================================================================== -->
+    <div id="editorModal" class="windows-slide-overlay fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/85 backdrop-blur-md">
+        <div class="windows-slide-panel bg-espresso border border-cream/15 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-cream/10 pb-4 mb-6">
+                <div>
+                    <span class="text-[11px] uppercase tracking-[0.25em] text-rosegold">Studio Mode</span>
+                    <h3 class="font-serif text-3xl text-cream">Personalize Your Timeline</h3>
+                </div>
+                <button onclick="closeEditorModal()" class="p-2 rounded-full hover:bg-cream/10 text-sand hover:text-cream transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-2 mb-6 bg-obsidian/60 p-1.5 rounded-full border border-cream/10">
+                <button id="tabAddBtn" onclick="switchEditorTab('add')" class="flex-1 py-2 px-4 rounded-full text-xs uppercase tracking-wider font-medium bg-rosegold text-obsidian transition-all">
+                    + Add Milestone
+                </button>
+                <button id="tabDetailsBtn" onclick="switchEditorTab('details')" class="flex-1 py-2 px-4 rounded-full text-xs uppercase tracking-wider font-medium text-sand hover:text-cream transition-all">
+                    Names &amp; Love Letter
+                </button>
+                <button id="tabManageBtn" onclick="switchEditorTab('manage')" class="flex-1 py-2 px-4 rounded-full text-xs uppercase tracking-wider font-medium text-sand hover:text-cream transition-all">
+                    Manage Memories
+                </button>
+            </div>
+
+            <!-- TAB 1: Add New Milestone -->
+            <form id="addMilestoneForm" onsubmit="handleAddMilestone(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="newDateDate">Date &amp; Time</label>
+                        <div class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] gap-2">
+                            <input type="date" id="newDateDate" required aria-label="Date" onchange="syncChapterYear('new')" class="date-time-input min-w-0 w-full bg-obsidian border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                            <input type="time" id="newDateTime" aria-label="Time (optional)" class="date-time-input min-w-0 w-full bg-obsidian border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                        </div>
+                        <input type="text" id="newDateLabel" maxlength="40" placeholder="Optional moment label, e.g. Golden Hour" class="mt-2 w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream placeholder:text-sand/45 focus:outline-none focus:border-rosegold">
+                        <p class="mt-1 text-[10px] text-sand/60">Choose a date to fill the chapter year automatically.</p>
+                    </div>
+                    <div>
+                        <label for="newYear" class="block text-xs uppercase tracking-wider text-sand mb-1.5">Chapter Year</label>
+                        <input type="number" id="newYear" min="1000" max="9999" step="1" required placeholder="e.g., 2024" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Memory Title</label>
+                        <input type="text" id="newTitle" required placeholder="e.g., Midnight Walk by the River" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Location</label>
+                        <input type="text" id="newLocation" placeholder="e.g., Luang Prabang" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                        <p class="mt-1 text-[10px] text-sand/60">Shown as a Google Maps link on the memory card.</p>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Timeline Side</label>
+                    <input type="hidden" id="newTimelineSide" value="left">
+                    <div class="flex gap-2" role="group" aria-label="Timeline card side">
+                        <button type="button" class="image-orientation-option is-active" data-timeline-side="left" aria-pressed="true" onclick="selectTimelineSide('new', 'left')">Left side</button>
+                        <button type="button" class="image-orientation-option" data-timeline-side="right" aria-pressed="false" onclick="selectTimelineSide('new', 'right')">Right side</button>
+                    </div>
+                    <p class="mt-1 text-[10px] text-sand/60">On small screens, cards stay left-aligned.</p>
+                </div>
+                <details id="newMapPinDetails" class="rounded-xl border border-cream/10 bg-obsidian/35 px-4 py-3">
+                    <summary class="cursor-pointer text-xs uppercase tracking-wider text-sand hover:text-cream">Add an exact Google Maps pin <span class="normal-case tracking-normal text-sand/60">(optional)</span></summary>
+                    <div class="pt-3">
+                        <label for="newMapPin" class="block text-xs text-sand mb-1.5">Maps link or coordinates</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="newMapPin" placeholder="Paste a Google Maps link or enter lat, lng" class="min-w-0 flex-1 bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                            <button type="button" onclick="openGoogleMapsPinPicker('new')" class="shrink-0 rounded-xl border border-cream/15 px-4 py-2.5 text-xs text-sand hover:border-rosegold hover:text-cream transition-colors">Open map to pin</button>
+                        </div>
+                        <p class="mt-1 text-[10px] text-sand/60">Paste a Maps share link after placing your pin, or enter coordinates such as 18.7883, 98.9853.</p>
+                    </div>
+                </details>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Your Note / Story</label>
+                    <textarea id="newStory" rows="3" required placeholder="Write what made this moment unforgettable..." class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Design Preset</label>
+                    <input type="hidden" id="newGalleryStyle" value="clean">
+                    <div id="newImagePresetOptions" class="image-preset-grid" role="group" aria-label="Photo design preset"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Orientation</label>
+                    <input type="hidden" id="newImageOrientation" value="landscape">
+                    <div class="flex gap-2" role="group" aria-label="Photo orientation">
+                        <button type="button" class="image-orientation-option is-active" data-orientation="landscape" aria-pressed="true" onclick="selectImageOrientation('new', 'landscape')">Landscape · 16:9</button>
+                        <button type="button" class="image-orientation-option" data-orientation="portrait" aria-pressed="false" onclick="selectImageOrientation('new', 'portrait')">Portrait · 4:5</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="newImageRotation" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                            <span>Rotate</span><output id="newImageRotationValue">0°</output>
+                        </label>
+                        <input id="newImageRotation" type="range" min="-15" max="15" step="1" value="0" oninput="updateImagePreview('new')" class="w-full accent-rosegold">
+                    </div>
+                    <div>
+                        <label for="newImageSkew" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                            <span>Skew / Slant</span><output id="newImageSkewValue">0°</output>
+                        </label>
+                        <input id="newImageSkew" type="range" min="-12" max="12" step="1" value="0" oninput="updateImagePreview('new')" class="w-full accent-rosegold">
+                    </div>
+                    <div>
+                        <label for="newCardTilt" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                            <span>Card Tilt</span><output id="newCardTiltValue">-2°</output>
+                        </label>
+                        <input id="newCardTilt" type="range" min="-6" max="6" step="1" value="-2" oninput="updateImagePreview('new')" class="w-full accent-rosegold">
+                        <p class="mt-1 text-[10px] text-sand/60">Negative leans left; positive leans right.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="newPhotoInput">Add Photos or MP4 Videos (Optional, up to 3 total)</label>
+                    <input type="file" id="newPhotoInput" accept="image/*,video/mp4" multiple onchange="handleMediaFileSelection('new')" class="w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:uppercase file:tracking-wider file:bg-rosegold/20 file:text-rosegold hover:file:bg-rosegold/30 cursor-pointer">
+                    <p class="mt-1 text-[11px] text-sand/60">Choose photos and MP4 videos. Each selection adds to your preview; remove any item before saving.</p>
+                </div>
+
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Live Preview</p>
+                    <div id="newImagePreview" class="image-preview-frame" aria-live="polite"></div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-3">
+                    <button type="button" onclick="closeEditorModal()" class="px-5 py-2.5 rounded-full text-xs uppercase tracking-wider text-sand hover:text-cream">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">
+                        Add to Timeline
+                    </button>
+                </div>
+            </form>
+
+            <!-- TAB 2: Edit Names & Love Letter -->
+            <form id="editDetailsForm" onsubmit="handleSaveDetails(event)" class="space-y-4 hidden">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Couple Badge Title</label>
+                        <input type="text" id="editCoupleNames" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Your Signature</label>
+                        <input type="text" id="editSignature" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Hero Subtitle</label>
+                    <textarea id="editHeroSubtitle" rows="2" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Final Love Letter</label>
+                    <textarea id="editLoveLetter" rows="4" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold"></textarea>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-3">
+                    <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+            </form>
+
+            <!-- TAB 3: Manage / Delete Memories -->
+            <div id="manageMemoriesTab" class="hidden space-y-3">
+                <p class="text-xs text-sand/75 mb-3">Edit, reorder, or remove memories below. Changes are automatically saved in your browser.</p>
+                <div id="manageList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+                <form id="editMilestoneForm" onsubmit="handleSaveMilestone(event)" class="hidden space-y-4 mt-4 rounded-2xl border border-rosegold/25 bg-obsidian/60 p-4">
+                    <input type="hidden" id="editMilestoneIndex">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-serif text-xl text-cream">Edit Memory</h4>
+                        <button type="button" onclick="cancelMilestoneEdit()" class="text-xs text-sand hover:text-cream">Cancel</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="editMilestoneDateDate">Date &amp; Time</label>
+                            <div class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] gap-2">
+                                <input type="date" id="editMilestoneDateDate" aria-label="Date" onchange="syncChapterYear('edit')" class="date-time-input min-w-0 w-full bg-obsidian border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                                <input type="time" id="editMilestoneDateTime" aria-label="Time (optional)" class="date-time-input min-w-0 w-full bg-obsidian border border-cream/15 rounded-xl px-3 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                            </div>
+                            <input type="text" id="editMilestoneDateLabel" maxlength="40" placeholder="Optional moment label, e.g. Golden Hour" class="mt-2 w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream placeholder:text-sand/45 focus:outline-none focus:border-rosegold">
+                        </div>
+                        <div>
+                            <label for="editMilestoneYear" class="block text-xs uppercase tracking-wider text-sand mb-1.5">Chapter Year</label>
+                            <input type="number" id="editMilestoneYear" min="1000" max="9999" step="1" required class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Memory Title</label>
+                            <input type="text" id="editMilestoneTitle" required class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Location</label>
+                            <input type="text" id="editMilestoneLocation" class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                            <p class="mt-1 text-[10px] text-sand/60">Shown as a Google Maps link on the memory card.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Timeline Side</label>
+                        <input type="hidden" id="editTimelineSide" value="left">
+                        <div class="flex gap-2" role="group" aria-label="Timeline card side">
+                            <button type="button" class="image-orientation-option is-active" data-timeline-side="left" aria-pressed="true" onclick="selectTimelineSide('edit', 'left')">Left side</button>
+                            <button type="button" class="image-orientation-option" data-timeline-side="right" aria-pressed="false" onclick="selectTimelineSide('edit', 'right')">Right side</button>
+                        </div>
+                        <p class="mt-1 text-[10px] text-sand/60">On small screens, cards stay left-aligned.</p>
+                    </div>
+                    <details id="editMilestoneMapPinDetails" class="rounded-xl border border-cream/10 bg-obsidian/35 px-4 py-3">
+                        <summary class="cursor-pointer text-xs uppercase tracking-wider text-sand hover:text-cream">Exact Google Maps pin <span class="normal-case tracking-normal text-sand/60">(optional)</span></summary>
+                        <div class="pt-3">
+                            <label for="editMilestoneMapPin" class="block text-xs text-sand mb-1.5">Maps link or coordinates</label>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="editMilestoneMapPin" placeholder="Paste a Google Maps link or enter lat, lng" class="min-w-0 flex-1 bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold">
+                                <button type="button" onclick="openGoogleMapsPinPicker('edit')" class="shrink-0 rounded-xl border border-cream/15 px-4 py-2.5 text-xs text-sand hover:border-rosegold hover:text-cream transition-colors">Open map to pin</button>
+                            </div>
+                            <p class="mt-1 text-[10px] text-sand/60">Paste a Maps share link after placing your pin, or enter coordinates such as 18.7883, 98.9853.</p>
+                        </div>
+                    </details>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Your Note / Story</label>
+                        <textarea id="editMilestoneStory" rows="3" required class="w-full bg-obsidian border border-cream/15 rounded-xl px-4 py-2.5 text-sm text-cream focus:outline-none focus:border-rosegold"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Design Preset</label>
+                        <input type="hidden" id="editGalleryStyle" value="clean">
+                        <div id="editImagePresetOptions" class="image-preset-grid" role="group" aria-label="Photo design preset"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5">Orientation</label>
+                        <input type="hidden" id="editImageOrientation" value="landscape">
+                        <div class="flex gap-2" role="group" aria-label="Photo orientation">
+                            <button type="button" class="image-orientation-option is-active" data-orientation="landscape" aria-pressed="true" onclick="selectImageOrientation('edit', 'landscape')">Landscape · 16:9</button>
+                            <button type="button" class="image-orientation-option" data-orientation="portrait" aria-pressed="false" onclick="selectImageOrientation('edit', 'portrait')">Portrait · 4:5</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:col-span-2">
+                        <div>
+                            <label for="editImageRotation" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                                <span>Rotate</span><output id="editImageRotationValue">0°</output>
+                            </label>
+                            <input id="editImageRotation" type="range" min="-15" max="15" step="1" value="0" oninput="updateImagePreview('edit')" class="w-full accent-rosegold">
+                        </div>
+                        <div>
+                            <label for="editImageSkew" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                                <span>Skew / Slant</span><output id="editImageSkewValue">0°</output>
+                            </label>
+                            <input id="editImageSkew" type="range" min="-12" max="12" step="1" value="0" oninput="updateImagePreview('edit')" class="w-full accent-rosegold">
+                        </div>
+                        <div>
+                            <label for="editCardTilt" class="flex justify-between text-xs uppercase tracking-wider text-sand mb-1.5">
+                                <span>Card Tilt</span><output id="editCardTiltValue">-2°</output>
+                            </label>
+                            <input id="editCardTilt" type="range" min="-6" max="6" step="1" value="-2" oninput="updateImagePreview('edit')" class="w-full accent-rosegold">
+                            <p class="mt-1 text-[10px] text-sand/60">Negative leans left; positive leans right.</p>
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="editMilestonePhoto">Add Photos or MP4 Videos (Optional, up to 3 total)</label>
+                        <input type="file" id="editMilestonePhoto" accept="image/*,video/mp4" multiple onchange="handleMediaFileSelection('edit')" class="w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rosegold/20 file:text-rosegold cursor-pointer">
+                        <p class="mt-1 text-[11px] text-sand/60">New photos and videos are added to the current gallery. Remove individual items in the preview.</p>
+                        <button type="button" id="removeMilestonePhotoBtn" onclick="removeMilestonePhoto()" class="mt-2 text-xs text-red-300 hover:text-red-200 underline">Remove all photos and videos</button>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <p class="text-xs uppercase tracking-wider text-sand mb-1.5">Live Preview</p>
+                        <div id="editImagePreview" class="image-preview-frame" aria-live="polite"></div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">Save Memory</button>
+                    </div>
+                </form>
+                <div class="pt-4 border-t border-cream/10 flex justify-between items-center">
+                    <button onclick="resetToDefaultTimeline()" class="text-xs text-red-400 hover:text-red-300 underline">
+                        Reset to Default Template
+                    </button>
+                    <button onclick="closeEditorModal()" class="px-5 py-2 rounded-full bg-cream/10 text-xs uppercase tracking-wider text-cream">
+                        Done
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="photoViewer" class="windows-slide-overlay fixed inset-0 z-[70] hidden items-center justify-center bg-obsidian/95 backdrop-blur-md p-4 sm:p-8" role="dialog" aria-modal="true" aria-label="Memory details and media" onclick="if (event.target === this) closePhotoViewer()">
+        <div class="windows-slide-panel relative w-full max-w-5xl">
+            <button id="photoViewerClose" type="button" onclick="closePhotoViewer()" aria-label="Close photo viewer" class="absolute -top-12 right-0 z-10 rounded-full border border-cream/20 bg-obsidian/80 p-2 text-cream hover:border-rosegold hover:text-rosegold transition-colors">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <div class="relative flex min-h-[50vh] items-center justify-center overflow-hidden rounded-2xl border border-cream/10 bg-black/50">
+                <button id="photoViewerPrevious" type="button" onclick="navigatePhotoViewer(-1)" aria-label="Previous photo" class="absolute left-3 z-10 rounded-full border border-cream/20 bg-obsidian/75 p-3 text-cream hover:border-rosegold hover:text-rosegold transition-colors">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <img id="photoViewerImage" src="" alt="" class="max-h-[78vh] max-w-full object-contain">
+                <video id="photoViewerVideo" class="hidden max-h-[78vh] max-w-full" controls playsinline></video>
+                <div id="photoViewerArtwork" class="hidden h-full min-h-[50vh] w-full items-center justify-center p-8"></div>
+                <button id="photoViewerNext" type="button" onclick="navigatePhotoViewer(1)" aria-label="Next photo" class="absolute right-3 z-10 rounded-full border border-cream/20 bg-obsidian/75 p-3 text-cream hover:border-rosegold hover:text-rosegold transition-colors">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-4 text-sm">
+                <div class="min-w-0">
+                    <p id="photoViewerCaption" class="truncate font-serif text-lg text-cream"></p>
+                    <p id="photoViewerMeta" class="truncate text-xs text-sand/70"></p>
+                </div>
+                <p id="photoViewerCount" class="shrink-0 font-mono text-rosegold"></p>
+            </div>
+            <p id="photoViewerStory" class="mt-3 max-h-32 overflow-y-auto text-sm leading-relaxed text-sand/90"></p>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="editorial-glass px-6 py-3 rounded-full border border-rosegold/40 text-xs uppercase tracking-[0.2em] text-cream shadow-2xl flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-rosegold"></span>
+            <span id="toastMessage">Saved</span>
+        </div>
+    </div>
+
+    <audio id="backgroundMusic" loop preload="none"></audio>
+    <aside class="fixed bottom-5 left-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2 sm:left-6">
+        <details id="themePicker" class="relative">
+            <summary class="editorial-glass flex cursor-pointer list-none items-center gap-2 rounded-full px-4 py-2.5 text-xs uppercase tracking-wider text-cream shadow-2xl">
+                <span class="theme-swatch" style="background:#D8A48F" aria-hidden="true"></span>
+                <span>Color themes</span>
+            </summary>
+            <div class="editorial-glass absolute bottom-full left-0 mb-2 grid w-52 gap-1 rounded-2xl p-2 shadow-2xl">
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="rose" aria-pressed="true" onclick="setTheme('rose')">
+                    <span class="theme-swatch" style="background:#D8A48F" aria-hidden="true"></span> Rose gold
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="ocean" aria-pressed="false" onclick="setTheme('ocean')">
+                    <span class="theme-swatch" style="background:#78B7C9" aria-hidden="true"></span> Ocean blue
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="lavender" aria-pressed="false" onclick="setTheme('lavender')">
+                    <span class="theme-swatch" style="background:#B9A0D4" aria-hidden="true"></span> Lavender
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="forest" aria-pressed="false" onclick="setTheme('forest')">
+                    <span class="theme-swatch" style="background:#91B99A" aria-hidden="true"></span> Forest green
+                </button>
+                <button type="button" class="theme-option flex items-center gap-3 rounded-xl border border-transparent px-3 py-2 text-left text-xs transition-colors" data-theme-option="sunset" aria-pressed="false" onclick="setTheme('sunset')">
+                    <span class="theme-swatch" style="background:#E88970" aria-hidden="true"></span> Sunset
+                </button>
+            </div>
+        </details>
+        <div class="editorial-glass flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 shadow-2xl">
+            <label for="backgroundMusicFile" class="music-control cursor-pointer rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-cream transition-colors hover:border-rosegold hover:text-rosegold">
+                Add music
+            </label>
+            <input id="backgroundMusicFile" type="file" accept="audio/*" class="hidden" onchange="loadBackgroundMusic(event)">
+            <button id="musicToggleButton" type="button" class="music-control rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="toggleBackgroundMusic()" disabled aria-label="Play background music">
+                Play
+            </button>
+            <label class="flex items-center gap-2 text-[10px] text-sand" title="Music volume">
+                <span class="sr-only">Music volume</span>
+                <input id="musicVolume" class="music-volume w-16" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Music volume" oninput="setMusicVolume(this.value)">
+            </label>
+            <button type="button" class="back-to-top rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top">
+                Top
+            </button>
+            <span id="musicTrackName" class="hidden max-w-28 truncate text-[10px] text-sand/75 sm:inline" aria-live="polite"></span>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE SCROLLYTELLING & STATE ENGINE                             -->
+    <!-- ===================================================================== -->
+    <script>
+        // Exact Starting Timestamp: June 21, 2023 at 22:15:00
+        const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
+        const STORAGE_KEY = 'anata_relationship_timeline_v1';
+        const HISTORY_DATABASE_NAME = 'our-timeline-history';
+        const HISTORY_STORE_NAME = 'snapshots';
+        const COLOR_THEMES = {
+            rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
+            ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
+            lavender: { background: '#110E18', surface: '#1D1728', accent: '#B9A0D4', secondary: '#E1C5FF', border: '#3D3150' },
+            forest: { background: '#0B130E', surface: '#142019', accent: '#91B99A', secondary: '#C7D9A5', border: '#2B4633' },
+            sunset: { background: '#170D0D', surface: '#241513', accent: '#E88970', secondary: '#FFC27A', border: '#4D2924' }
+        };
+        const DEFAULT_CARD_TILT = -2;
+        const IMAGE_ANGLE_LIMITS = { rotation: 15, skew: 12, cardTilt: 6 };
+        // Preset labels and subtle per-photo angles are easy to customize here.
+        const IMAGE_PRESETS = {
+            clean: { label: 'Editorial', description: 'Tilted dark editorial card', rotationOffsets: [0, 0, 0], skewOffsets: [0, 0, 0] },
+            dynamic: { label: 'Polaroid', description: 'Angled, layered photo collage', rotationOffsets: [-2, 2, -1], skewOffsets: [0, 0, 0] },
+            framed: { label: 'Spotlight', description: 'Clean framed photo slots', rotationOffsets: [0, 0, 0], skewOffsets: [0, 0, 0] }
+        };
+        // Keep these palette tokens and font keys aligned with the on-card customizer.
+        const STORY_CARD_DEFAULT_COLORS = {
+            background: '#0D0B0A',
+            surface: '#161210',
+            border: '#3B2E29',
+            accent: '#D8A48F',
+            title: '#F4EFEA',
+            body: '#C8BBAE'
+        };
+        const STORY_CARD_COLOR_VARIABLES = {
+            background: '--story-page-bg',
+            surface: '--story-card-surface',
+            border: '--story-card-border',
+            accent: '--story-card-accent',
+            title: '--story-card-title',
+            body: '--story-card-body'
+        };
+        const STORY_CARD_FONTS = {
+            heading: {
+                editorial: '"Cormorant Garamond", Georgia, serif',
+                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
+                classic: 'Georgia, "Times New Roman", serif'
+            },
+            body: {
+                modern: '"Plus Jakarta Sans", system-ui, sans-serif',
+                editorial: '"Cormorant Garamond", Georgia, serif',
+                system: 'system-ui, sans-serif'
+            }
+        };
+        let editorPreviewImages = { new: [], edit: [] };
+        let editorPreviewVersion = { new: 0, edit: 0 };
+        let editorPreviewPending = { new: false, edit: false };
+        let editorModalCloseTimer = null;
+        let photoViewerCloseTimer = null;
+        let photoViewerClosing = false;
+        let currentMusicObjectUrl = null;
+        let videoDatabasePromise = null;
+        let historyDatabasePromise = null;
+
+        // Default Editorial Milestones (2023/06/21 22:15 through 2026)
+        const DEFAULT_DATA = {
+            coupleNames: 'You & Her',
+            heroSubtitle: 'Every second since that quiet night at 22:15 has unfolded into my favorite chapter. Scroll down to walk through our moments together.',
+            loveLetter: '"Looking back at 2023/06/21 at 22:15, I had no idea how deeply you would become my home. Through every season, late-night talk, and quiet laugh, you have turned ordinary days into the best memories of my life. Here is to everything we have built—and every chapter still waiting for us."',
+            signature: 'Always Yours',
+            heartsSent: 0,
+            milestones: [
+                {
+                    id: 'm1',
+                    year: '2023.06.21',
+                    dateDisplay: '2023 . 06 . 21 — 22:15',
+                    title: 'The Exact Minute Everything Changed',
+                    location: 'Where It All Started',
+                    story: 'At 22:15 on a summer solstice evening, our paths aligned. What started as a simple conversation felt immediately effortless, like picking up a story we had been waiting our whole lives to tell.',
+                    palette: 'from-[#3B2621] via-[#241916] to-[#140F0E]',
+                    motif: 'solstice',
+                    image: null
+                },
+                {
+                    id: 'm2',
+                    year: '2023',
+                    dateDisplay: '2023 . 09 . 14 — Late Evening',
+                    title: 'First Long Drive & Endless Songs',
+                    location: 'City Lights & Open Roads',
+                    story: 'Windows down, your favorite playlist on repeat, and nowhere we needed to be. That was the night I realized my favorite place in the world wasn’t a destination—it was sitting right beside you.',
+                    palette: 'from-[#2C2436] via-[#1C1722] to-[#120F14]',
+                    motif: 'stars',
+                    image: null
+                },
+                {
+                    id: 'm3',
+                    year: '2024',
+                    dateDisplay: '2024 . 06 . 21 — 22:15',
+                    title: '365 Days of Us',
+                    location: 'Our First Anniversary',
+                    story: 'One full orbit around the sun since 22:15. A year of inside jokes, shared coffees, learning each other’s silences, and growing closer through every season.',
+                    palette: 'from-[#3D2B1F] via-[#261B14] to-[#140F0C]',
+                    motif: 'rings',
+                    image: null
+                },
+                {
+                    id: 'm4',
+                    year: '2025',
+                    dateDisplay: '2025 . 03 . 08 — Golden Hour',
+                    title: 'Chasing Sunsets Together',
+                    location: 'By the Water',
+                    story: 'The sky turned amber and rose-gold, mirroring the warmth you bring into my everyday life. Even in the busiest weeks, a single look from you slows the whole world down.',
+                    palette: 'from-[#422723] via-[#291816] to-[#140D0C]',
+                    motif: 'horizon',
+                    image: null
+                },
+                {
+                    id: 'm5',
+                    year: '2026',
+                    dateDisplay: '2026 — Our Newest Chapter',
+                    title: 'Building Our Tomorrow',
+                    location: 'Right Here, Right Now',
+                    story: 'Three years and counting since June 21, 2023 at 22:15. Every memory on this page is just the prologue to all the adventures still ahead of us.',
+                    palette: 'from-[#2E2922] via-[#1D1A15] to-[#110F0D]',
+                    motif: 'constellation',
+                    image: null
+                }
+            ]
+        };
+
+        let appState = loadState();
+        let persistedState = serializeState(appState);
+        let saveQueue = Promise.resolve();
+        let photoViewerState = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    return JSON.parse(saved);
+                }
+            } catch (e) {
+                console.warn('Could not read localStorage:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function serializeState(state) {
+            return JSON.stringify(state, function (key, value) {
+                return key === 'src' && this.type === 'video' ? undefined : value;
+            });
+        }
+
+        function getChangedRecordIdentifiers(previousSerialized, nextSerialized) {
+            const previous = JSON.parse(previousSerialized);
+            const next = JSON.parse(nextSerialized);
+            const identifiers = new Set();
+            const topLevelKeys = new Set([...Object.keys(previous), ...Object.keys(next)]);
+
+            topLevelKeys.forEach(key => {
+                if (key !== 'milestones' && JSON.stringify(previous[key]) !== JSON.stringify(next[key])) {
+                    identifiers.add(`timeline:${key}`);
+                }
+            });
+
+            const previousMilestones = new Map((previous.milestones || []).map(item => [item.id, item]));
+            const nextMilestones = new Map((next.milestones || []).map(item => [item.id, item]));
+            new Set([...previousMilestones.keys(), ...nextMilestones.keys()]).forEach(id => {
+                if (JSON.stringify(previousMilestones.get(id)) !== JSON.stringify(nextMilestones.get(id))) {
+                    identifiers.add(`milestone:${id}`);
+                }
+            });
+
+            const previousOrder = (previous.milestones || []).map(item => item.id).join('\u0000');
+            const nextOrder = (next.milestones || []).map(item => item.id).join('\u0000');
+            if (previousOrder !== nextOrder) identifiers.add('timeline:milestone-order');
+            if (!identifiers.size) identifiers.add('timeline');
+            return [...identifiers];
+        }
+
+        function openHistoryDatabase() {
+            if (!window.indexedDB) {
+                return Promise.reject(new Error('Version history is not available in this browser.'));
+            }
+            if (historyDatabasePromise) return historyDatabasePromise;
+
+            historyDatabasePromise = new Promise((resolve, reject) => {
+                const request = indexedDB.open(HISTORY_DATABASE_NAME, 2);
+                request.onupgradeneeded = () => {
+                    if (!request.result.objectStoreNames.contains(HISTORY_STORE_NAME)) {
+                        request.result.createObjectStore(HISTORY_STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('Could not open version history.'));
+                request.onblocked = () => reject(new Error('Version history is blocked by another open page.'));
+            });
+            return historyDatabasePromise;
+        }
+
+        function storeHistorySnapshot(snapshot) {
+            return openHistoryDatabase().then(database => new Promise((resolve, reject) => {
+                const transaction = database.transaction(HISTORY_STORE_NAME, 'readwrite');
+                transaction.objectStore(HISTORY_STORE_NAME).add(snapshot);
+                transaction.oncomplete = () => resolve();
+                transaction.onerror = () => reject(transaction.error || new Error('Could not archive the previous version.'));
+                transaction.onabort = () => reject(transaction.error || new Error('Archiving the previous version was cancelled.'));
+            }));
+        }
+
+        function saveState() {
+            const nextState = serializeState(appState);
+            if (nextState === persistedState) return saveQueue;
+
+            saveQueue = saveQueue.then(async () => {
+                if (nextState === persistedState) return;
+
+                const previousState = persistedState;
+                const changedRecordIdentifiers = getChangedRecordIdentifiers(previousState, nextState);
+                const snapshotId = window.crypto && typeof window.crypto.randomUUID === 'function'
+                    ? window.crypto.randomUUID()
+                    : `snapshot_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                const snapshot = {
+                    id: snapshotId,
+                    recordIdentifier: changedRecordIdentifiers.length === 1 ? changedRecordIdentifiers[0] : 'timeline',
+                    changedRecordIdentifiers,
+                    timestamp: new Date().toISOString(),
+                    previousData: JSON.parse(previousState)
+                };
+
+                try {
+                    await storeHistorySnapshot(snapshot);
+                } catch (error) {
+                    console.error('Could not archive the previous version:', error);
+                    showToast('Could not save changes — version history is unavailable');
+                    return;
+                }
+
+                try {
+                    localStorage.setItem(STORAGE_KEY, nextState);
+                    persistedState = nextState;
+                } catch (error) {
+                    console.error('Could not save timeline data:', error);
+                    showToast('Could not save this memory — browser storage is full');
+                }
+            }).catch(error => {
+                console.error('Could not save timeline changes:', error);
+                showToast('Could not save changes — check browser storage');
+            });
+            return saveQueue;
+        }
+
+        function openVideoDatabase() {
+            if (!window.indexedDB) return Promise.reject(new Error('Video storage is not available in this browser.'));
+            if (videoDatabasePromise) return videoDatabasePromise;
+
+            videoDatabasePromise = new Promise((resolve, reject) => {
+                const request = indexedDB.open('our-timeline-media', 1);
+                request.onupgradeneeded = () => {
+                    if (!request.result.objectStoreNames.contains('videos')) {
+                        request.result.createObjectStore('videos');
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('Could not open video storage.'));
+            });
+            return videoDatabasePromise;
+        }
+
+        function storeVideoFile(file) {
+            return openVideoDatabase().then(database => new Promise((resolve, reject) => {
+                const id = `video_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                const transaction = database.transaction('videos', 'readwrite');
+                transaction.objectStore('videos').put(file, id);
+                transaction.oncomplete = () => resolve(id);
+                transaction.onerror = () => reject(transaction.error || new Error('Could not save the selected video.'));
+                transaction.onabort = () => reject(transaction.error || new Error('Saving the selected video was cancelled.'));
+            }));
+        }
+
+        function getStoredVideo(id) {
+            return openVideoDatabase().then(database => new Promise((resolve, reject) => {
+                const request = database.transaction('videos', 'readonly').objectStore('videos').get(id);
+                request.onsuccess = () => resolve(request.result || null);
+                request.onerror = () => reject(request.error || new Error('Could not load a saved video.'));
+            }));
+        }
+
+        function readBlobAsDataUrl(blob) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(reader.error || new Error('Could not prepare a video for export.'));
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        async function hydrateSavedVideos() {
+            let missingVideo = false;
+            let importedVideo = false;
+            for (const milestone of appState.milestones || []) {
+                if (!Array.isArray(milestone.images)) continue;
+                const hydrated = [];
+                for (const media of milestone.images) {
+                    if (!media || media.type !== 'video' || (!media.videoId && !media.embeddedData)) {
+                        hydrated.push(media);
+                        continue;
+                    }
+                    try {
+                        const blob = media.embeddedData
+                            ? await fetch(media.embeddedData).then(response => response.blob())
+                            : await getStoredVideo(media.videoId);
+                        if (!blob) {
+                            missingVideo = true;
+                            continue;
+                        }
+                        const videoId = media.videoId || await storeVideoFile(blob);
+                        hydrated.push({
+                            type: 'video',
+                            videoId,
+                            name: media.name || 'Video',
+                            src: URL.createObjectURL(blob)
+                        });
+                        importedVideo = importedVideo || Boolean(media.embeddedData);
+                    } catch (error) {
+                        console.error('Could not load a saved video:', error);
+                        missingVideo = true;
+                    }
+                }
+                milestone.images = hydrated;
+            }
+            if (importedVideo) saveState();
+            if (missingVideo) showToast('Some saved videos could not be loaded');
+        }
+
+        function setTheme(themeKey, persist = true) {
+            const theme = COLOR_THEMES[themeKey];
+            if (!theme) return;
+
+            const root = document.documentElement;
+            root.style.setProperty('--theme-page-bg', theme.background);
+            root.style.setProperty('--theme-surface', theme.surface);
+            root.style.setProperty('--theme-accent', theme.accent);
+            root.style.setProperty('--theme-secondary', theme.secondary);
+            root.style.setProperty('--story-page-bg', theme.background);
+            root.style.setProperty('--story-card-surface', theme.surface);
+            root.style.setProperty('--story-card-border', theme.border);
+            root.style.setProperty('--story-card-accent', theme.accent);
+            document.body.dataset.theme = themeKey;
+            document.querySelector('#themePicker summary .theme-swatch').style.backgroundColor = theme.accent;
+            document.querySelectorAll('[data-theme-option]').forEach(button => {
+                const isActive = button.dataset.themeOption === themeKey;
+                button.setAttribute('aria-pressed', String(isActive));
+                button.style.setProperty('color', isActive ? theme.accent : '#F4EFEA', 'important');
+                button.style.borderColor = isActive ? theme.accent : 'transparent';
+            });
+
+            if (persist) {
+                appState.theme = themeKey;
+                saveState();
+            }
+        }
+
+        function updateMusicButton(isPlaying) {
+            const button = document.getElementById('musicToggleButton');
+            button.textContent = isPlaying ? 'Pause' : 'Play';
+            button.setAttribute('aria-label', `${isPlaying ? 'Pause' : 'Play'} background music`);
+        }
+
+        async function playBackgroundMusic() {
+            const audio = document.getElementById('backgroundMusic');
+            try {
+                await audio.play();
+            } catch (error) {
+                console.warn('Could not play selected background music:', error);
+                showToast('Could not play this audio file');
+            }
+        }
+
+        function loadBackgroundMusic(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (file.type && !file.type.startsWith('audio/')) {
+                showToast('Choose a supported audio file');
+                event.target.value = '';
+                return;
+            }
+
+            const audio = document.getElementById('backgroundMusic');
+            if (currentMusicObjectUrl) URL.revokeObjectURL(currentMusicObjectUrl);
+            currentMusicObjectUrl = URL.createObjectURL(file);
+            audio.src = currentMusicObjectUrl;
+            audio.volume = Number(document.getElementById('musicVolume').value);
+            document.getElementById('musicTrackName').textContent = file.name;
+            document.getElementById('musicToggleButton').disabled = false;
+            audio.load();
+            playBackgroundMusic();
+        }
+
+        function toggleBackgroundMusic() {
+            const audio = document.getElementById('backgroundMusic');
+            if (audio.paused) {
+                playBackgroundMusic();
+            } else {
+                audio.pause();
+            }
+        }
+
+        function setMusicVolume(value) {
+            document.getElementById('backgroundMusic').volume = Math.min(1, Math.max(0, Number(value)));
+        }
+
+        // =================================================================
+        // 1. REAL-TIME LIVE COUNTER SINCE 2023/06/21 22:15:00
+        // =================================================================
+        function updateLiveTimers() {
+            const now = new Date();
+            const diffMs = Math.max(0, now.getTime() - START_TIMESTAMP);
+
+            // Calculate exact calendar years + remaining days, hours, minutes, seconds
+            const start = new Date(START_TIMESTAMP);
+            let years = now.getFullYear() - start.getFullYear();
+            let anniversaryThisYear = new Date(
+                now.getFullYear(),
+                start.getMonth(),
+                start.getDate(),
+                start.getHours(),
+                start.getMinutes(),
+                start.getSeconds()
+            );
+
+            if (now < anniversaryThisYear) {
+                years--;
+                anniversaryThisYear = new Date(
+                    now.getFullYear() - 1,
+                    start.getMonth(),
+                    start.getDate(),
+                    start.getHours(),
+                    start.getMinutes(),
+                    start.getSeconds()
+                );
+            }
+
+            const remainderMs = Math.max(0, now.getTime() - anniversaryThisYear.getTime());
+            const totalSeconds = Math.floor(remainderMs / 1000);
+            const days = Math.floor(totalSeconds / (3600 * 24));
+            const hours = Math.floor((totalSeconds % (3600 * 24)) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            document.getElementById('countYears').textContent = years;
+            document.getElementById('countDays').textContent = days;
+            document.getElementById('countHours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('countMinutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('countSeconds').textContent = String(seconds).padStart(2, '0');
+
+            // Update Present Section Live Clock
+            const pad = (n) => String(n).padStart(2, '0');
+            const formattedNow = `${now.getFullYear()}.${pad(now.getMonth() + 1)}.${pad(now.getDate())} — ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('liveNowClock').textContent = formattedNow;
+        }
+
+        // =================================================================
+        // 2. ARTISTIC SVG / ATMOSPHERIC FRAME GENERATOR (Zero Broken Images)
+        // =================================================================
+        function renderAtmosphericArt(motif) {
+            switch (motif) {
+                case 'solstice':
+                    return `
+                        <svg class="w-full h-full opacity-75" viewBox="0 0 400 260" fill="none">
+                            <circle cx="200" cy="130" r="68" stroke="#D8A48F" stroke-width="1" stroke-dasharray="3 5"/>
+                            <circle cx="200" cy="130" r="42" fill="url(#sunGrad)" fill-opacity="0.35"/>
+                            <line x1="60" y1="130" x2="340" y2="130" stroke="#F4EFEA" stroke-opacity="0.2" stroke-width="1"/>
+                            <text x="200" y="225" text-anchor="middle" fill="#D8A48F" font-family="serif" font-style="italic" font-size="13" letter-spacing="3">22 : 15 — SUMMER SOLSTICE</text>
+                            <defs>
+                                <radialGradient id="sunGrad">
+                                    <stop offset="0%" stop-color="#E6B88A"/>
+                                    <stop offset="100%" stop-color="#D8A48F" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                        </svg>`;
+                case 'stars':
+                    return `
+                        <svg class="w-full h-full opacity-80" viewBox="0 0 400 260" fill="none">
+                            <path d="M90 170 Q 200 70 310 150" stroke="#D8A48F" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 4"/>
+                            <circle cx="115" cy="148" r="3" fill="#E6B88A"/>
+                            <circle cx="175" cy="108" r="4" fill="#F4EFEA"/>
+                            <circle cx="245" cy="112" r="2.5" fill="#D8A48F"/>
+                            <circle cx="295" cy="142" r="3.5" fill="#E6B88A"/>
+                            <text x="200" y="225" text-anchor="middle" fill="#C8BBAE" font-family="serif" font-style="italic" font-size="13" letter-spacing="3">MIDNIGHT DRIVE</text>
+                        </svg>`;
+                case 'rings':
+                    return `
+                        <svg class="w-full h-full opacity-80" viewBox="0 0 400 260" fill="none">
+                            <circle cx="175" cy="125" r="54" stroke="#D8A48F" stroke-width="1.2"/>
+                            <circle cx="225" cy="125" r="54" stroke="#E6B88A" stroke-width="1.2"/>
+                            <text x="200" y="225" text-anchor="middle" fill="#D8A48F" font-family="serif" font-style="italic" font-size="13" letter-spacing="3">365 ORBITS TOGETHER</text>
+                        </svg>`;
+                case 'horizon':
+                    return `
+                        <svg class="w-full h-full opacity-80" viewBox="0 0 400 260" fill="none">
+                            <path d="M130 145 A 70 70 0 0 1 270 145" stroke="#E6B88A" stroke-width="1.5"/>
+                            <line x1="70" y1="145" x2="330" y2="145" stroke="#D8A48F" stroke-width="1"/>
+                            <line x1="110" y1="162" x2="290" y2="162" stroke="#F4EFEA" stroke-opacity="0.25" stroke-width="1"/>
+                            <line x1="145" y1="178" x2="255" y2="178" stroke="#F4EFEA" stroke-opacity="0.15" stroke-width="1"/>
+                            <text x="200" y="225" text-anchor="middle" fill="#E6B88A" font-family="serif" font-style="italic" font-size="13" letter-spacing="3">GOLDEN HOUR</text>
+                        </svg>`;
+                default:
+                    return `
+                        <svg class="w-full h-full opacity-80" viewBox="0 0 400 260" fill="none">
+                            <polygon points="200,65 255,130 200,195 145,130" stroke="#D8A48F" stroke-width="1"/>
+                            <circle cx="200" cy="130" r="6" fill="#E6B88A"/>
+                            <text x="200" y="225" text-anchor="middle" fill="#C8BBAE" font-family="serif" font-style="italic" font-size="13" letter-spacing="3">OUR CONTINUING STORY</text>
+                        </svg>`;
+            }
+        }
+
+        function getMilestoneImages(item) {
+            if (Array.isArray(item.images) && item.images.length) {
+                return item.images.filter(image => typeof image === 'string' && image
+                    || image && image.type === 'video' && (image.videoId || image.embeddedData));
+            }
+            return item.image ? [item.image] : [];
+        }
+
+        function normalizeImageSettings(item = {}) {
+            const legacyStyle = item.galleryStyle === 'feature' ? 'framed' : 'clean';
+            const style = Object.prototype.hasOwnProperty.call(IMAGE_PRESETS, item.galleryStyle)
+                ? item.galleryStyle
+                : legacyStyle;
+            const clampAngle = (value, limit) => {
+                const angle = Number(value);
+                return Number.isFinite(angle) ? Math.max(-limit, Math.min(limit, angle)) : 0;
+            };
+
+            return {
+                galleryStyle: style,
+                orientation: item.imageOrientation === 'portrait' ? 'portrait' : 'landscape',
+                rotation: clampAngle(item.imageRotation, IMAGE_ANGLE_LIMITS.rotation),
+                skew: clampAngle(item.imageSkew, IMAGE_ANGLE_LIMITS.skew),
+                cardTilt: item.cardTilt === undefined
+                    ? DEFAULT_CARD_TILT
+                    : clampAngle(item.cardTilt, IMAGE_ANGLE_LIMITS.cardTilt)
+            };
+        }
+
+        function normalizeStoryCardColors(item) {
+            const savedColors = item.storyCardColors && typeof item.storyCardColors === 'object'
+                ? item.storyCardColors
+                : {};
+            const colors = {};
+            Object.keys(STORY_CARD_DEFAULT_COLORS).forEach(key => {
+                const value = savedColors[key];
+                colors[key] = typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+                    ? value
+                    : STORY_CARD_DEFAULT_COLORS[key];
+            });
+            return colors;
+        }
+
+        function normalizeStoryCardFonts(item) {
+            const savedFonts = item.storyCardFonts && typeof item.storyCardFonts === 'object'
+                ? item.storyCardFonts
+                : {};
+            return {
+                heading: Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS.heading, savedFonts.heading)
+                    ? savedFonts.heading
+                    : 'editorial',
+                body: Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS.body, savedFonts.body)
+                    ? savedFonts.body
+                    : 'modern'
+            };
+        }
+
+        function applyStoryCardCustomization(card, item, index) {
+            const colors = normalizeStoryCardColors(item);
+            const fonts = normalizeStoryCardFonts(item);
+            const settings = normalizeImageSettings(item);
+            document.documentElement.style.setProperty(STORY_CARD_COLOR_VARIABLES.background, colors.background);
+            Object.keys(STORY_CARD_COLOR_VARIABLES).forEach(key => {
+                card.style.setProperty(STORY_CARD_COLOR_VARIABLES[key], colors[key]);
+            });
+            card.style.setProperty('--story-card-heading-font', STORY_CARD_FONTS.heading[fonts.heading]);
+            card.style.setProperty('--story-card-body-font', STORY_CARD_FONTS.body[fonts.body]);
+            card.style.setProperty('--card-tilt', `${settings.cardTilt}deg`);
+            if (index === 0) document.body.style.backgroundColor = 'var(--story-page-bg)';
+        }
+
+        function renderStoryCardCustomizer(item, settings, index) {
+            if (index !== 0) return '';
+            const colors = normalizeStoryCardColors(item);
+            const fonts = normalizeStoryCardFonts(item);
+            const angleControls = [
+                { key: 'imageRotation', label: 'Image rotate', value: settings.rotation, limit: IMAGE_ANGLE_LIMITS.rotation },
+                { key: 'imageSkew', label: 'Image skew', value: settings.skew, limit: IMAGE_ANGLE_LIMITS.skew },
+                { key: 'cardTilt', label: 'Card tilt', value: settings.cardTilt, limit: IMAGE_ANGLE_LIMITS.cardTilt }
+            ];
+            const colorLabels = {
+                background: 'Page background',
+                surface: 'Card surface',
+                border: 'Border',
+                accent: 'Accent / badge',
+                title: 'Title',
+                body: 'Body text'
+            };
+            const fontOptions = {
+                heading: { editorial: 'Editorial serif', modern: 'Modern sans-serif', classic: 'Classic serif' },
+                body: { modern: 'Clean sans-serif', editorial: 'Editorial serif', system: 'System sans-serif' }
+            };
+
+            return `
+                <details class="story-card-customizer mt-5" onclick="event.stopPropagation()">
+                    <summary class="text-[10px] uppercase tracking-[0.2em]">Customize this card <span aria-hidden="true">+</span></summary>
+                    <div class="story-card-customizer__panel mt-3 space-y-4 rounded-2xl p-4" onclick="event.stopPropagation()">
+                        <div>
+                            <span class="mb-2 block text-[10px] uppercase tracking-[0.18em]">Design</span>
+                            <div class="image-preset-grid" role="group" aria-label="Story card design">
+                                ${Object.entries(IMAGE_PRESETS).map(([style, preset]) => `
+                                    <button type="button" class="image-preset-option${settings.galleryStyle === style ? ' is-active' : ''}" aria-pressed="${settings.galleryStyle === style}" onclick="event.stopPropagation(); updateStoryCardSetting(${index}, 'galleryStyle', '${style}')">
+                                        <span class="block text-xs font-medium">${escapeHtml(preset.label)}</span>
+                                        <span class="mt-1 block text-[9px]">${escapeHtml(preset.description)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <span class="mb-2 block text-[10px] uppercase tracking-[0.18em]">Photo orientation</span>
+                            <div class="flex gap-2" role="group" aria-label="Story card photo orientation">
+                                <button type="button" class="image-orientation-option${settings.orientation === 'landscape' ? ' is-active' : ''}" aria-pressed="${settings.orientation === 'landscape'}" onclick="event.stopPropagation(); updateStoryCardSetting(${index}, 'orientation', 'landscape')">Landscape · 16:9</button>
+                                <button type="button" class="image-orientation-option${settings.orientation === 'portrait' ? ' is-active' : ''}" aria-pressed="${settings.orientation === 'portrait'}" onclick="event.stopPropagation(); updateStoryCardSetting(${index}, 'orientation', 'portrait')">Portrait · 4:5</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            ${angleControls.map(control => `
+                                <label class="block text-[10px] uppercase tracking-wider">
+                                    <span class="mb-1 flex justify-between gap-2">
+                                        <span>${control.label}</span>
+                                        <output data-story-angle-output="${control.key}">${control.value}°</output>
+                                    </span>
+                                    <input type="range" min="${-control.limit}" max="${control.limit}" step="1" value="${control.value}" aria-label="${control.label}" oninput="updateStoryCardSetting(${index}, '${control.key}', this.value)" class="w-full accent-rosegold">
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            ${Object.entries(colorLabels).map(([key, label]) => `
+                                <label class="flex items-center justify-between gap-2 text-[10px]">
+                                    <span>${label}</span>
+                                    <input type="color" aria-label="${label}" value="${colors[key]}" oninput="updateStoryCardColor(${index}, '${key}', this.value)">
+                                </label>
+                            `).join('')}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex flex-col gap-1 text-[10px] uppercase tracking-wider">
+                                Heading font
+                                <select class="px-2 py-2 text-xs normal-case tracking-normal" onchange="updateStoryCardFont(${index}, 'heading', this.value)">
+                                    ${Object.entries(fontOptions.heading).map(([key, label]) => `<option value="${key}"${fonts.heading === key ? ' selected' : ''}>${label}</option>`).join('')}
+                                </select>
+                            </label>
+                            <label class="flex flex-col gap-1 text-[10px] uppercase tracking-wider">
+                                Body font
+                                <select class="px-2 py-2 text-xs normal-case tracking-normal" onchange="updateStoryCardFont(${index}, 'body', this.value)">
+                                    ${Object.entries(fontOptions.body).map(([key, label]) => `<option value="${key}"${fonts.body === key ? ' selected' : ''}>${label}</option>`).join('')}
+                                </select>
+                            </label>
+                        </div>
+                    </div>
+                </details>`;
+        }
+
+        function updateStoryCardSetting(index, key, value) {
+            if (index !== 0) return;
+            const item = appState.milestones[index];
+            if (!item) return;
+            const structuralChange = key === 'galleryStyle' || key === 'orientation';
+            if (key === 'galleryStyle') {
+                if (!Object.prototype.hasOwnProperty.call(IMAGE_PRESETS, value)) return;
+                item.galleryStyle = value;
+            } else if (key === 'orientation') {
+                if (value !== 'landscape' && value !== 'portrait') return;
+                item.imageOrientation = value;
+            } else if (['imageRotation', 'imageSkew', 'cardTilt'].includes(key)) {
+                const settings = normalizeImageSettings({ ...item, [key]: value });
+                item.imageRotation = settings.rotation;
+                item.imageSkew = settings.skew;
+                item.cardTilt = settings.cardTilt;
+                const output = document.querySelector(`[data-story-angle-output="${key}"]`);
+                if (output) output.value = `${settings[key === 'imageRotation' ? 'rotation' : key === 'imageSkew' ? 'skew' : 'cardTilt']}°`;
+            } else {
+                return;
+            }
+
+            saveState();
+            if (structuralChange) {
+                const customizerWasOpen = document.querySelector('.story-card-customizer')?.open || false;
+                renderTimeline();
+                const customizer = document.querySelector('.story-card-customizer');
+                if (customizer && customizerWasOpen) customizer.open = true;
+                return;
+            }
+
+            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
+            if (!card) return;
+            applyStoryCardCustomization(card, item, index);
+            const settings = normalizeImageSettings(item);
+            card.querySelectorAll('.memory-gallery__photo[data-photo-index]').forEach(photo => {
+                photo.style.cssText = photoTransformStyle(settings, Number(photo.dataset.photoIndex));
+            });
+        }
+
+        function updateStoryCardColor(index, key, value) {
+            if (index !== 0 || !Object.prototype.hasOwnProperty.call(STORY_CARD_COLOR_VARIABLES, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
+            const item = appState.milestones[index];
+            if (!item) return;
+            item.storyCardColors = normalizeStoryCardColors(item);
+            item.storyCardColors[key] = value;
+            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
+            if (card) applyStoryCardCustomization(card, item, index);
+            saveState();
+        }
+
+        function updateStoryCardFont(index, type, value) {
+            if (index !== 0 || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS, type) || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
+            const item = appState.milestones[index];
+            if (!item) return;
+            item.storyCardFonts = normalizeStoryCardFonts(item);
+            item.storyCardFonts[type] = value;
+            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
+            if (card) applyStoryCardCustomization(card, item, index);
+            saveState();
+        }
+
+        function googleMapsSearchUrl(location) {
+            return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(location || '').trim())}`;
+        }
+
+        function normalizeGoogleMapsPin(value) {
+            const text = String(value || '').trim();
+            if (!text) return '';
+
+            const coordinates = text.match(/^(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+            if (coordinates) {
+                const latitude = Number(coordinates[1]);
+                const longitude = Number(coordinates[2]);
+                if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+                return googleMapsSearchUrl(`${latitude},${longitude}`);
+            }
+
+            const url = text.match(/^https:\/\/([^/?#]+)(\/[^?#]*)?/i);
+            if (!url) return null;
+            const host = url[1].toLowerCase();
+            const path = url[2] || '/';
+            const googleMapsPath = ['google.com', 'www.google.com'].includes(host)
+                && (path === '/maps' || path.startsWith('/maps/'));
+            const mapsSubdomain = host === 'maps.google.com'
+                && (path === '/' || path === '/maps' || path.startsWith('/maps/'));
+            const shortMapsLink = host === 'maps.app.goo.gl' && path.length > 1;
+            const legacyShortMapsLink = host === 'goo.gl' && path.startsWith('/maps/');
+
+            return googleMapsPath || mapsSubdomain || shortMapsLink || legacyShortMapsLink ? text : null;
+        }
+
+        function googleMapsLocationUrl(item) {
+            return normalizeGoogleMapsPin(item.mapUrl) || googleMapsSearchUrl(item.location);
+        }
+
+        function openGoogleMapsPinPicker(prefix) {
+            const isNew = prefix === 'new';
+            const location = document.getElementById(isNew ? 'newLocation' : 'editMilestoneLocation').value;
+            const mapPin = normalizeGoogleMapsPin(document.getElementById(isNew ? 'newMapPin' : 'editMilestoneMapPin').value);
+            if (mapPin === null) {
+                showToast('Enter a Google Maps link or valid latitude, longitude coordinates');
+                return;
+            }
+            if (!mapPin && !location.trim()) {
+                showToast('Enter a location or coordinates first');
+                return;
+            }
+            window.open(mapPin || googleMapsSearchUrl(location), '_blank', 'noopener,noreferrer');
+        }
+
+        function galleryClassNames(settings, imageCount) {
+            const columns = imageCount === 1 ? 'one' : imageCount === 2 ? 'two' : 'three';
+            const feature = ['clean', 'framed'].includes(settings.galleryStyle) && imageCount === 3 ? ' memory-gallery--feature' : '';
+            const orientation = settings.orientation === 'portrait' ? ' memory-gallery--portrait' : '';
+            const triptych = settings.galleryStyle === 'clean' && imageCount === 3 && settings.orientation === 'landscape' ? ' memory-gallery--triptych' : '';
+            return `memory-gallery memory-gallery--${columns} memory-gallery--${settings.galleryStyle}${feature}${orientation}${triptych}`;
+        }
+
+        function photoTransformStyle(settings, photoIndex) {
+            const preset = IMAGE_PRESETS[settings.galleryStyle];
+            const rotationOffset = preset.rotationOffsets[photoIndex] || 0;
+            const skewOffset = preset.skewOffsets[photoIndex] || 0;
+            return `--photo-rotate:${settings.rotation + rotationOffset}deg;--photo-skew:${settings.skew + skewOffset}deg;`;
+        }
+
+        function renderImagePresetControls() {
+            ['new', 'edit'].forEach(prefix => {
+                const container = document.getElementById(`${prefix}ImagePresetOptions`);
+                container.innerHTML = Object.entries(IMAGE_PRESETS).map(([style, preset], index) => `
+                    <button type="button" class="image-preset-option${index === 0 ? ' is-active' : ''}" data-style="${style}" aria-pressed="${index === 0}" onclick="selectImageStyle('${prefix}', '${style}')">
+                        <span class="block text-sm font-medium">${escapeHtml(preset.label)}</span>
+                        <span class="mt-1 block text-[10px] text-sand/70">${escapeHtml(preset.description)}</span>
+                    </button>
+                `).join('');
+            });
+        }
+
+        function renderImageGallery(images, settings, { preview = false, title = '', milestoneIndex = -1, prefix = 'new' } = {}) {
+            const displayImages = preview && !images.length ? [null, null, null] : images.slice(0, 3);
+            const isFeature = ['clean', 'framed'].includes(settings.galleryStyle) && displayImages.length === 3;
+            const isTriptych = settings.galleryStyle === 'clean' && displayImages.length === 3 && settings.orientation === 'landscape';
+            const displayOrder = isTriptych ? [0, 1, 2] : isFeature ? [1, 0, 2] : displayImages.map((_, index) => index);
+
+            return `<div class="${galleryClassNames(settings, displayImages.length)}">
+                ${displayOrder.map((photoIndex, layoutIndex) => {
+                    const media = displayImages[photoIndex];
+                    const isFeatureMain = isFeature && !isTriptych && layoutIndex === 0;
+                    const cellClass = isFeatureMain ? ' memory-gallery__photo--tall' : '';
+                    const style = photoTransformStyle(settings, photoIndex);
+                    const isVideo = Boolean(media && typeof media === 'object' && media.type === 'video');
+                    const source = typeof media === 'string' ? media : media && media.src;
+                    const content = source
+                        ? isVideo
+                            ? `<video src="${escapeHtml(source)}" ${preview ? 'controls' : 'autoplay loop'} muted playsinline preload="metadata"></video><span class="absolute bottom-2 left-2 rounded-full bg-obsidian/80 px-2 py-1 text-[10px] uppercase tracking-wider text-cream">▶ Video</span>`
+                            : `<img src="${escapeHtml(source)}" alt="${escapeHtml(title)} — photo ${photoIndex + 1}">`
+                        : `<span class="image-preview-placeholder">PHOTO 0${photoIndex + 1}</span>`;
+
+                    if (preview) {
+                        const removeButton = images.length
+                            ? `<button type="button" class="image-preview-remove" aria-label="Remove ${isVideo ? 'video' : 'photo'} ${photoIndex + 1}" onclick="removePreviewImage('${prefix}', ${photoIndex})">&times;</button>`
+                            : '';
+                        return `<div class="memory-gallery__photo${cellClass}" style="${style}">${content}${removeButton}</div>`;
+                    }
+
+                    return `<button type="button" class="memory-gallery__photo${cellClass}" data-photo-index="${photoIndex}" style="${style}" onclick="openPhotoViewer(${milestoneIndex}, ${photoIndex})" aria-label="Open ${isVideo ? 'video' : 'photo'} ${photoIndex + 1} of ${displayImages.length} for ${escapeHtml(title)}">
+                        ${content}<span class="memory-gallery__shade"></span>
+                    </button>`;
+                }).join('')}
+            </div>`;
+        }
+
+        function renderPhotoGallery(item, milestoneIndex) {
+            const images = getMilestoneImages(item).slice(0, 3);
+            if (!images.length) {
+                return `<div class="w-full h-full bg-gradient-to-br ${item.palette || 'from-[#3B2621] via-[#1F1715] to-[#110D0C]'} flex items-center justify-center p-6">
+                    ${renderAtmosphericArt(item.motif)}
+                </div>`;
+            }
+
+            return renderImageGallery(images, normalizeImageSettings(item), {
+                title: item.title,
+                milestoneIndex
+            });
+        }
+
+        function clearEditorPreviewImages(prefix) {
+            editorPreviewVersion[prefix]++;
+            editorPreviewImages[prefix] = [];
+            editorPreviewPending[prefix] = false;
+            const inputId = prefix === 'new' ? 'newPhotoInput' : 'editMilestonePhoto';
+            document.getElementById(inputId).disabled = false;
+        }
+
+        function selectImageStyle(prefix, style) {
+            if (!Object.prototype.hasOwnProperty.call(IMAGE_PRESETS, style)) return;
+            document.getElementById(`${prefix}GalleryStyle`).value = style;
+            const formId = prefix === 'new' ? 'addMilestoneForm' : 'editMilestoneForm';
+            document.querySelectorAll(`#${formId} [data-style]`).forEach(button => {
+                const isActive = button.dataset.style === style;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+            updateImagePreview(prefix);
+        }
+
+        function selectImageOrientation(prefix, orientation) {
+            if (orientation !== 'landscape' && orientation !== 'portrait') return;
+            document.getElementById(`${prefix}ImageOrientation`).value = orientation;
+            const formId = prefix === 'new' ? 'addMilestoneForm' : 'editMilestoneForm';
+            document.querySelectorAll(`#${formId} [data-orientation]`).forEach(button => {
+                const isActive = button.dataset.orientation === orientation;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+            updateImagePreview(prefix);
+        }
+
+        function selectTimelineSide(prefix, side) {
+            if (side !== 'left' && side !== 'right') return;
+            document.getElementById(`${prefix}TimelineSide`).value = side;
+            updateImagePreview(prefix);
+        }
+
+        function updateImagePreview(prefix) {
+            const settings = normalizeImageSettings({
+                galleryStyle: document.getElementById(`${prefix}GalleryStyle`).value,
+                imageOrientation: document.getElementById(`${prefix}ImageOrientation`).value,
+                imageRotation: document.getElementById(`${prefix}ImageRotation`).value,
+                imageSkew: document.getElementById(`${prefix}ImageSkew`).value,
+                cardTilt: document.getElementById(`${prefix}CardTilt`).value
+            });
+            document.getElementById(`${prefix}ImageRotationValue`).textContent = `${settings.rotation}°`;
+            document.getElementById(`${prefix}ImageSkewValue`).textContent = `${settings.skew}°`;
+            document.getElementById(`${prefix}CardTiltValue`).textContent = `${settings.cardTilt}°`;
+
+            const preview = document.getElementById(`${prefix}ImagePreview`);
+            preview.style.setProperty('--card-tilt', `${settings.cardTilt}deg`);
+            preview.classList.toggle('image-preview-frame--portrait', settings.orientation === 'portrait');
+            const formId = prefix === 'new' ? 'addMilestoneForm' : 'editMilestoneForm';
+            document.querySelectorAll(`#${formId} [data-style]`).forEach(button => {
+                const isActive = button.dataset.style === settings.galleryStyle;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+            document.querySelectorAll(`#${formId} [data-orientation]`).forEach(button => {
+                const isActive = button.dataset.orientation === settings.orientation;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+            const timelineSide = document.getElementById(`${prefix}TimelineSide`).value === 'right' ? 'right' : 'left';
+            document.querySelectorAll(`#${formId} [data-timeline-side]`).forEach(button => {
+                const isActive = button.dataset.timelineSide === timelineSide;
+                button.classList.toggle('is-active', isActive);
+                button.setAttribute('aria-pressed', String(isActive));
+            });
+            const images = editorPreviewImages[prefix];
+            const previewTriptych = settings.galleryStyle === 'clean' && settings.orientation === 'landscape' && (images.length === 0 || images.length === 3);
+            preview.classList.toggle('image-preview-frame--triptych', previewTriptych);
+            preview.innerHTML = renderImageGallery(images, settings, {
+                preview: true,
+                prefix,
+                title: prefix === 'edit'
+                    ? (appState.milestones[Number(document.getElementById('editMilestoneIndex').value)] || {}).title || 'Memory'
+                    : 'New memory'
+            });
+            if (editorPreviewPending[prefix]) {
+                const status = document.createElement('span');
+                status.className = 'image-preview-message';
+                status.textContent = 'Preparing selected media…';
+                preview.appendChild(status);
+            }
+        }
+
+        async function handleMediaFileSelection(prefix) {
+            const inputId = prefix === 'new' ? 'newPhotoInput' : 'editMilestonePhoto';
+            const input = document.getElementById(inputId);
+            const files = Array.from(input.files);
+            if (!files.length) return;
+            if (editorPreviewImages[prefix].length + files.length > 3) {
+                input.value = '';
+                showToast('A memory can contain up to three photos or videos. Remove an item before adding another.');
+                updateImagePreview(prefix);
+                return;
+            }
+
+            const version = ++editorPreviewVersion[prefix];
+            editorPreviewPending[prefix] = true;
+            input.disabled = true;
+            updateImagePreview(prefix);
+            try {
+                const images = await Promise.all(files.map(readMediaFile));
+                if (version !== editorPreviewVersion[prefix]) return;
+                editorPreviewImages[prefix] = editorPreviewImages[prefix].concat(images).slice(0, 3);
+                editorPreviewPending[prefix] = false;
+                input.disabled = false;
+                input.value = '';
+                updateImagePreview(prefix);
+            } catch (error) {
+                if (version !== editorPreviewVersion[prefix]) return;
+                editorPreviewPending[prefix] = false;
+                input.disabled = false;
+                input.value = '';
+                console.error('Could not preview selected media:', error);
+                showToast(error.message || 'Could not preview selected media');
+                updateImagePreview(prefix);
+            }
+        }
+
+        function removePreviewImage(prefix, index) {
+            if (editorPreviewPending[prefix]) return;
+            editorPreviewImages[prefix].splice(index, 1);
+            updateImagePreview(prefix);
+        }
+
+        // =================================================================
+        // 3. RENDER TIMELINE MILESTONES & SCROLLYTELLING OBSERVERS
+        // =================================================================
+        function renderTimeline() {
+            // Apply personalized texts
+            document.getElementById('coupleTitleBadge').textContent = appState.coupleNames;
+            document.getElementById('heroSubtitle').textContent = appState.heroSubtitle;
+            document.getElementById('loveLetterBody').textContent = appState.loveLetter;
+            document.getElementById('letterSignature').textContent = appState.signature;
+            document.getElementById('heartCounterBadge').textContent = appState.heartsSent || 0;
+
+            const container = document.getElementById('milestonesContainer');
+            container.innerHTML = '';
+
+            appState.milestones.forEach((item, index) => {
+                const article = document.createElement('article');
+                article.className = 'milestone-card relative flex flex-col md:flex-row items-start md:items-center';
+                article.setAttribute('data-year', item.year);
+                const timelineSide = item.timelineSide === 'right' ? 'right' : 'left';
+                article.setAttribute('data-side', timelineSide);
+                const cardColumnClasses = timelineSide === 'right'
+                    ? 'w-full md:w-1/2 pl-14 md:pl-14 lg:pl-20 md:pr-0 md:order-2'
+                    : 'w-full md:w-1/2 pl-14 md:pl-0 md:pr-14 lg:pr-20 md:order-1';
+                const watermarkColumnClasses = timelineSide === 'right'
+                    ? 'hidden md:flex md:w-1/2 md:pr-16 md:order-1 justify-end items-center pointer-events-none select-none'
+                    : 'hidden md:flex md:w-1/2 md:pl-16 md:order-2 justify-start items-center pointer-events-none select-none';
+
+                const location = String(item.location || '').trim();
+                const locationLabel = location || (normalizeGoogleMapsPin(item.mapUrl) ? 'Pinned location' : '');
+                const locationMarkup = locationLabel
+                    ? `<a href="${googleMapsLocationUrl(item)}" target="_blank" rel="noopener noreferrer" title="Open in Google Maps" aria-label="Open ${escapeHtml(locationLabel)} in Google Maps" class="transition-colors">${escapeHtml(locationLabel)} <span aria-hidden="true" class="text-[10px]">↗</span></a>`
+                    : '<span>Together</span>';
+                const imageSettings = normalizeImageSettings(item);
+                const hasTriptych = imageSettings.galleryStyle === 'clean'
+                    && imageSettings.orientation === 'landscape'
+                    && getMilestoneImages(item).length === 3;
+                const mediaFrameStyle = imageSettings.orientation === 'portrait'
+                    ? 'memory-media-frame--portrait'
+                    : hasTriptych ? 'memory-media-frame--triptych' : '';
+                const mediaContent = renderPhotoGallery(item, index);
+                const cardCustomization = renderStoryCardCustomizer(item, imageSettings, index);
+                const storyDetailAttrs = index === 0
+                    ? `data-story-detail-index="${index}" tabindex="0" role="group" aria-label="Open story details for ${escapeHtml(item.title)}"`
+                    : '';
+
+                article.innerHTML = `
+                    <!-- Glowing Timeline Node Dot -->
+                    <div class="absolute left-5 md:left-1/2 top-8 md:top-1/2 -translate-x-1/2 md:-translate-y-1/2 z-20 flex items-center justify-center">
+                        <span class="w-3.5 h-3.5 rounded-full bg-obsidian border-2 border-rosegold timeline-glow"></span>
+                    </div>
+
+                    <!-- Card Content Column -->
+                    <div class="${cardColumnClasses}">
+                        <div class="group memory-story-card memory-story-card--${imageSettings.galleryStyle} editorial-glass rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.55)] hover:border-rosegold/40" ${storyDetailAttrs} onclick="openStoryCardDetail(event, ${index})" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault();openPhotoViewer(${index}, 0)}" style="--card-tilt:${imageSettings.cardTilt}deg;">
+                            
+                            <!-- Photographic / Atmospheric Frame -->
+                            <div class="memory-media-frame ${mediaFrameStyle} border-b border-cream/10">
+                                ${mediaContent}
+                                <div class="story-card-badge absolute top-4 left-4 px-3.5 py-1 rounded-full bg-obsidian/75 backdrop-blur-md border text-[11px] font-mono tracking-widest">
+                                    ${escapeHtml(item.dateDisplay)}
+                                </div>
+                            </div>
+
+                            <!-- Editorial Text Body -->
+                            <div class="p-6 sm:p-8">
+                                <div class="story-card-location flex items-center gap-2 text-xs uppercase tracking-[0.22em] mb-2">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                    <span>${locationMarkup}</span>
+                                </div>
+
+                                <h3 class="story-card-title text-2xl sm:text-3xl font-normal leading-snug mb-3 transition-colors">
+                                    ${escapeHtml(item.title)}
+                                </h3>
+
+                                <p class="story-card-copy text-sm sm:text-base font-light leading-relaxed">
+                                    ${escapeHtml(item.story)}
+                                </p>
+                                ${cardCustomization}
+                                <button type="button" onclick="openPhotoViewer(${index}, 0)" class="story-card-view-button mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] transition-colors">
+                                    View memory
+                                    <span aria-hidden="true">&rarr;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Opposite Side Chapter Watermark (Desktop Only for Editorial Balance) -->
+                    <div class="${watermarkColumnClasses}">
+                        <div class="text-left">
+                            <span class="font-serif italic text-6xl lg:text-7xl text-cream/[0.07] block leading-none">
+                                0${index + 1}
+                            </span>
+                            <span class="text-xs uppercase tracking-[0.3em] text-rosegold/50 mt-2 block">
+                                ${escapeHtml(item.year)}
+                            </span>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(article);
+                const storyCard = article.querySelector('.memory-story-card');
+                if (index === 0) applyStoryCardCustomization(storyCard, item, index);
+            });
+
+            setupScrollObservers();
+        }
+
+        // =================================================================
+        // 4. SCROLL-DRIVEN THREAD & INTERSECTION OBSERVER
+        // =================================================================
+        function setupScrollObservers() {
+            const cards = document.querySelectorAll('.milestone-card');
+            const activeYearEl = document.getElementById('activeChapterYear');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        const year = entry.target.getAttribute('data-year');
+                        if (year && activeYearEl) {
+                            activeYearEl.textContent = year;
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.2,
+                rootMargin: '0px 0px -80px 0px'
+            });
+
+            cards.forEach(card => observer.observe(card));
+        }
+
+        function handleScrollProgress() {
+            const scrollY = window.scrollY;
+            const heroHeight = document.getElementById('heroSection').offsetHeight;
+            const stickyHeader = document.getElementById('stickyHeader');
+
+            // Reveal floating sticky header once user scrolls past 45% of hero
+            if (scrollY > heroHeight * 0.45) {
+                stickyHeader.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+            } else {
+                stickyHeader.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+            }
+
+            // Draw glowing vertical timeline thread proportional to scroll position
+            const wrapper = document.getElementById('timelineWrapper');
+            const progressLine = document.getElementById('timelineProgressLine');
+            if (wrapper && progressLine) {
+                const rect = wrapper.getBoundingClientRect();
+                const windowCenter = window.innerHeight * 0.55;
+                const scrolledInside = windowCenter - rect.top;
+                const percentage = Math.max(0, Math.min(100, (scrolledInside / rect.height) * 100));
+                progressLine.style.height = `${percentage}%`;
+            }
+        }
+
+        // =================================================================
+        // 5. HEART PARTICLE BURST INTERACTION
+        // =================================================================
+        function triggerHeartBurst(event) {
+            appState.heartsSent = (appState.heartsSent || 0) + 1;
+            document.getElementById('heartCounterBadge').textContent = appState.heartsSent;
+            saveState();
+
+            const rect = event.currentTarget.getBoundingClientRect();
+            const originX = rect.left + rect.width / 2;
+            const originY = rect.top + rect.height / 2;
+
+            const colors = ['#D8A48F', '#E6B88A', '#F4EFEA', '#E88D72'];
+
+            for (let i = 0; i < 16; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-particle';
+                const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+                const distance = 70 + Math.random() * 130;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 60;
+                const rot = (Math.random() - 0.5) * 60;
+                const color = colors[i % colors.length];
+
+                heart.style.left = `${originX}px`;
+                heart.style.top = `${originY}px`;
+                heart.style.setProperty('--tx', `${tx}px`);
+                heart.style.setProperty('--ty', `${ty}px`);
+                heart.style.setProperty('--rot', `${rot}deg`);
+
+                heart.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="${color}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+                document.body.appendChild(heart);
+
+                setTimeout(() => heart.remove(), 1650);
+            }
+        }
+
+        function updatePhotoViewer() {
+            if (!photoViewerState) return;
+            const { images, title, currentIndex, dateDisplay, location, story, motif } = photoViewerState;
+            const image = document.getElementById('photoViewerImage');
+            const video = document.getElementById('photoViewerVideo');
+            const artwork = document.getElementById('photoViewerArtwork');
+            const media = images[currentIndex];
+            const isVideo = Boolean(media && typeof media === 'object' && media.type === 'video');
+            const source = typeof media === 'string' ? media : media && media.src;
+            const hasMedia = Boolean(source);
+            image.classList.toggle('hidden', !hasMedia || isVideo);
+            video.classList.toggle('hidden', !hasMedia || !isVideo);
+            artwork.classList.toggle('hidden', hasMedia);
+            artwork.classList.toggle('flex', !hasMedia);
+            if (hasMedia && isVideo) {
+                image.removeAttribute('src');
+                video.src = source;
+                video.load();
+                artwork.innerHTML = '';
+            } else if (hasMedia) {
+                video.pause();
+                video.removeAttribute('src');
+                image.src = source;
+                image.alt = `${title} — photo ${currentIndex + 1}`;
+                artwork.innerHTML = '';
+            } else {
+                video.pause();
+                video.removeAttribute('src');
+                image.removeAttribute('src');
+                artwork.innerHTML = renderAtmosphericArt(motif);
+            }
+            document.getElementById('photoViewerCaption').textContent = title;
+            document.getElementById('photoViewerMeta').textContent = [dateDisplay, location].filter(Boolean).join(' · ');
+            document.getElementById('photoViewerStory').textContent = story || '';
+            document.getElementById('photoViewerCount').textContent = hasMedia ? `${currentIndex + 1} / ${images.length}` : 'Story';
+            document.getElementById('photoViewerPrevious').classList.toggle('hidden', images.length < 2);
+            document.getElementById('photoViewerNext').classList.toggle('hidden', images.length < 2);
+        }
+
+        function openStoryCardDetail(event, milestoneIndex) {
+            if (event.target.closest('a, button, input, select, summary, details, .story-card-customizer')) return;
+            openPhotoViewer(milestoneIndex, 0);
+        }
+
+        function openPhotoViewer(milestoneIndex, photoIndex) {
+            const milestone = appState.milestones[milestoneIndex];
+            if (!milestone) return;
+            const images = getMilestoneImages(milestone).slice(0, 3);
+            if (photoViewerCloseTimer) clearTimeout(photoViewerCloseTimer);
+            photoViewerCloseTimer = null;
+            photoViewerClosing = false;
+
+            photoViewerState = {
+                images,
+                title: milestone.title || 'Our Memory',
+                dateDisplay: milestone.dateDisplay || '',
+                location: milestone.location || '',
+                story: milestone.story || '',
+                motif: milestone.motif || 'constellation',
+                currentIndex: images.length ? Math.min(Math.max(photoIndex, 0), images.length - 1) : 0,
+                returnFocus: document.activeElement
+            };
+            const viewer = document.getElementById('photoViewer');
+            viewer.classList.remove('windows-slide-exit');
+            viewer.querySelector('.windows-slide-panel').classList.remove('windows-slide-exit');
+            viewer.classList.remove('hidden');
+            viewer.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            updatePhotoViewer();
+            document.getElementById('photoViewerClose').focus();
+        }
+
+        function closePhotoViewer() {
+            if (!photoViewerState || photoViewerClosing) return;
+            photoViewerClosing = true;
+            const returnFocus = photoViewerState.returnFocus;
+            const viewer = document.getElementById('photoViewer');
+            viewer.classList.add('windows-slide-exit');
+            viewer.querySelector('.windows-slide-panel').classList.add('windows-slide-exit');
+            const closeDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 280;
+            photoViewerCloseTimer = setTimeout(() => {
+                viewer.classList.add('hidden');
+                viewer.classList.remove('flex', 'windows-slide-exit');
+                viewer.querySelector('.windows-slide-panel').classList.remove('windows-slide-exit');
+                if (document.getElementById('editorModal').classList.contains('hidden')) {
+                    document.body.classList.remove('overflow-hidden');
+                }
+                document.getElementById('photoViewerImage').removeAttribute('src');
+                const video = document.getElementById('photoViewerVideo');
+                video.pause();
+                video.removeAttribute('src');
+                document.getElementById('photoViewerArtwork').innerHTML = '';
+                photoViewerState = null;
+                photoViewerClosing = false;
+                photoViewerCloseTimer = null;
+                if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+            }, closeDelay);
+        }
+
+        function navigatePhotoViewer(direction) {
+            if (!photoViewerState || photoViewerClosing || photoViewerState.images.length < 2) return;
+            const count = photoViewerState.images.length;
+            photoViewerState.currentIndex = (photoViewerState.currentIndex + direction + count) % count;
+            updatePhotoViewer();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (!photoViewerState) {
+                const editorModal = document.getElementById('editorModal');
+                if (event.key === 'Escape' && !editorModal.classList.contains('hidden')) closeEditorModal();
+                return;
+            }
+            if (event.key === 'Escape') closePhotoViewer();
+            if (event.key === 'ArrowLeft') navigatePhotoViewer(-1);
+            if (event.key === 'ArrowRight') navigatePhotoViewer(1);
+            if (event.key === 'Tab') {
+                const controls = [
+                    document.getElementById('photoViewerClose'),
+                    document.getElementById('photoViewerPrevious'),
+                    document.getElementById('photoViewerNext')
+                ].filter(control => !control.classList.contains('hidden'));
+                const currentIndex = controls.indexOf(document.activeElement);
+                const nextIndex = event.shiftKey
+                    ? (currentIndex <= 0 ? controls.length - 1 : currentIndex - 1)
+                    : (currentIndex === controls.length - 1 ? 0 : currentIndex + 1);
+                event.preventDefault();
+                controls[nextIndex].focus();
+            }
+        });
+
+        // =================================================================
+        // 6. CUSTOMIZATION MODAL (Add Memories, Upload Photos, Edit Text)
+        // =================================================================
+        function openEditorModal() {
+            if (editorModalCloseTimer) clearTimeout(editorModalCloseTimer);
+            editorModalCloseTimer = null;
+            document.getElementById('editCoupleNames').value = appState.coupleNames;
+            document.getElementById('editSignature').value = appState.signature;
+            document.getElementById('editHeroSubtitle').value = appState.heroSubtitle;
+            document.getElementById('editLoveLetter').value = appState.loveLetter;
+            updateImagePreview('new');
+            renderManageList();
+
+            const modal = document.getElementById('editorModal');
+            modal.classList.remove('windows-slide-exit');
+            modal.querySelector('.windows-slide-panel').classList.remove('windows-slide-exit');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeEditorModal() {
+            const modal = document.getElementById('editorModal');
+            if (modal.classList.contains('hidden') || editorModalCloseTimer) return;
+            modal.classList.add('windows-slide-exit');
+            modal.querySelector('.windows-slide-panel').classList.add('windows-slide-exit');
+            const closeDelay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 280;
+            editorModalCloseTimer = setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex', 'windows-slide-exit');
+                modal.querySelector('.windows-slide-panel').classList.remove('windows-slide-exit');
+                editorModalCloseTimer = null;
+                if (!photoViewerState) document.body.classList.remove('overflow-hidden');
+            }, closeDelay);
+        }
+
+        function switchEditorTab(tab) {
+            const addForm = document.getElementById('addMilestoneForm');
+            const detailsForm = document.getElementById('editDetailsForm');
+            const manageTab = document.getElementById('manageMemoriesTab');
+
+            const btnAdd = document.getElementById('tabAddBtn');
+            const btnDetails = document.getElementById('tabDetailsBtn');
+            const btnManage = document.getElementById('tabManageBtn');
+
+            [addForm, detailsForm, manageTab].forEach(el => el.classList.add('hidden'));
+            [btnAdd, btnDetails, btnManage].forEach(btn => {
+                btn.classList.remove('bg-rosegold', 'text-obsidian');
+                btn.classList.add('text-sand');
+            });
+
+            if (tab === 'add') {
+                addForm.classList.remove('hidden');
+                btnAdd.classList.add('bg-rosegold', 'text-obsidian');
+                btnAdd.classList.remove('text-sand');
+            } else if (tab === 'details') {
+                detailsForm.classList.remove('hidden');
+                btnDetails.classList.add('bg-rosegold', 'text-obsidian');
+                btnDetails.classList.remove('text-sand');
+            } else {
+                manageTab.classList.remove('hidden');
+                btnManage.classList.add('bg-rosegold', 'text-obsidian');
+                btnManage.classList.remove('text-sand');
+                renderManageList();
+            }
+        }
+
+        function readImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(reader.error || new Error('Could not read photo.'));
+                reader.onabort = () => reject(new Error('Photo reading was cancelled.'));
+                reader.onload = () => {
+                    const image = new Image();
+                    image.onerror = () => reject(new Error(`Could not decode ${file.name}.`));
+                    image.onload = () => {
+                        try {
+                            const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                            const context = canvas.getContext('2d');
+                            if (!context) throw new Error('Could not prepare photo for saving.');
+                            // Keep transparent images on the timeline's dark background while compressing them.
+                            context.fillStyle = '#0D0B0A';
+                            context.fillRect(0, 0, canvas.width, canvas.height);
+                            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', 0.82));
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    image.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function readMediaFile(file) {
+            if (file.type.startsWith('image/')) {
+                return readImageFile(file);
+            }
+            if (file.type === 'video/mp4' || /\.mp4$/i.test(file.name)) {
+                const videoId = await storeVideoFile(file);
+                return {
+                    type: 'video',
+                    videoId,
+                    name: file.name,
+                    src: URL.createObjectURL(file)
+                };
+            }
+            throw new Error('Choose an image or an MP4 video.');
+        }
+
+        function parseDateDisplay(value) {
+            const text = String(value || '').trim();
+            const match = text.match(/^(\d{4})(?:\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{1,2}))?(?:\s*[—–-]\s*(.*))?$/);
+            if (!match) return { date: '', time: '', label: text, year: '' };
+
+            const [, year, month, day, suffix = ''] = match;
+            const date = month && day
+                ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+                : '';
+            const timeMatch = suffix.trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
+            if (!timeMatch) return { date, time: '', label: suffix.trim(), year };
+
+            let hours = Number(timeMatch[1]);
+            const meridiem = (timeMatch[3] || '').toUpperCase();
+            if (meridiem) hours = (hours % 12) + (meridiem === 'PM' ? 12 : 0);
+            return {
+                date,
+                time: `${String(hours).padStart(2, '0')}:${timeMatch[2]}`,
+                label: '',
+                year
+            };
+        }
+
+        function syncChapterYear(prefix) {
+            const dateId = prefix === 'new' ? 'newDateDate' : 'editMilestoneDateDate';
+            const yearId = prefix === 'new' ? 'newYear' : 'editMilestoneYear';
+            const date = document.getElementById(dateId).value;
+            if (date) document.getElementById(yearId).value = date.slice(0, 4);
+        }
+
+        function formatDateDisplay(prefix) {
+            const isNew = prefix === 'new';
+            const date = document.getElementById(isNew ? 'newDateDate' : 'editMilestoneDateDate').value;
+            const time = document.getElementById(isNew ? 'newDateTime' : 'editMilestoneDateTime').value;
+            const label = document.getElementById(isNew ? 'newDateLabel' : 'editMilestoneDateLabel').value.trim();
+            const year = document.getElementById(isNew ? 'newYear' : 'editMilestoneYear').value.trim();
+            const dateText = date ? date.split('-').join(' . ') : year;
+            const suffix = [time, label].filter(Boolean).join(' · ');
+            return suffix ? `${dateText} — ${suffix}` : dateText;
+        }
+
+        function handleAddMilestone(e) {
+            e.preventDefault();
+            if (editorPreviewPending.new) {
+                showToast('Wait for photos to finish preparing');
+                return;
+            }
+            const mapPin = normalizeGoogleMapsPin(document.getElementById('newMapPin').value);
+            if (mapPin === null) {
+                showToast('Enter a Google Maps link or valid latitude, longitude coordinates');
+                return;
+            }
+            const dateDisplay = formatDateDisplay('new');
+            const year = document.getElementById('newYear').value.trim();
+            const title = document.getElementById('newTitle').value.trim();
+            const location = document.getElementById('newLocation').value.trim() || 'Our Favorite Place';
+            const story = document.getElementById('newStory').value.trim();
+            const images = editorPreviewImages.new.slice(0, 3);
+            const imageSettings = normalizeImageSettings({
+                galleryStyle: document.getElementById('newGalleryStyle').value,
+                imageOrientation: document.getElementById('newImageOrientation').value,
+                imageRotation: document.getElementById('newImageRotation').value,
+                imageSkew: document.getElementById('newImageSkew').value,
+                cardTilt: document.getElementById('newCardTilt').value
+            });
+
+            const motifs = ['solstice', 'stars', 'rings', 'horizon', 'constellation'];
+            const randomMotif = motifs[appState.milestones.length % motifs.length];
+
+            appState.milestones.push({
+                id: 'm_' + Date.now(),
+                year,
+                dateDisplay,
+                title,
+                location,
+                mapUrl: mapPin,
+                timelineSide: document.getElementById('newTimelineSide').value === 'right' ? 'right' : 'left',
+                story,
+                motif: randomMotif,
+                image: null,
+                images,
+                galleryStyle: imageSettings.galleryStyle,
+                imageOrientation: imageSettings.orientation,
+                imageRotation: imageSettings.rotation,
+                imageSkew: imageSettings.skew,
+                cardTilt: imageSettings.cardTilt
+            });
+            saveState();
+            renderTimeline();
+            document.getElementById('addMilestoneForm').reset();
+            document.getElementById('newMapPinDetails').open = false;
+            clearEditorPreviewImages('new');
+            updateImagePreview('new');
+            closeEditorModal();
+            showToast('New memory added to timeline');
+        }
+
+        function handleSaveDetails(e) {
+            e.preventDefault();
+            appState.coupleNames = document.getElementById('editCoupleNames').value.trim() || 'You & Her';
+            appState.signature = document.getElementById('editSignature').value.trim() || 'Always Yours';
+            appState.heroSubtitle = document.getElementById('editHeroSubtitle').value.trim();
+            appState.loveLetter = document.getElementById('editLoveLetter').value.trim();
+
+            saveState();
+            renderTimeline();
+            closeEditorModal();
+            showToast('Story details updated');
+        }
+
+        function renderManageList() {
+            const list = document.getElementById('manageList');
+            list.innerHTML = '';
+
+            appState.milestones.forEach((m, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 bg-obsidian/70 border border-cream/10 rounded-xl px-4 py-3';
+                row.innerHTML = `
+                    <div class="pr-4 min-w-0 flex-1">
+                        <div class="text-[11px] font-mono text-rosegold">${escapeHtml(m.dateDisplay)}</div>
+                        <div class="text-sm text-cream font-medium truncate">${escapeHtml(m.title)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="moveMilestone(${idx}, -1)" title="Move up" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&uarr;</button>
+                        <button onclick="moveMilestone(${idx}, 1)" title="Move down" ${idx === appState.milestones.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&darr;</button>
+                        <button onclick="openMilestoneEdit(${idx})" class="text-xs px-3 py-1.5 rounded-full bg-rosegold/10 text-rosegold hover:bg-rosegold/20 transition-colors">Edit</button>
+                        <button onclick="deleteMilestone(${idx})" class="text-xs px-3 py-1.5 rounded-full bg-red-500/10 text-red-300 hover:bg-red-500/20 transition-colors">Remove</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function openMilestoneEdit(index) {
+            const milestone = appState.milestones[index];
+            if (!milestone) return;
+
+            const parsedDate = parseDateDisplay(milestone.dateDisplay);
+            const storedYear = String(milestone.year || '');
+            document.getElementById('editMilestoneIndex').value = index;
+            document.getElementById('editMilestoneDateDate').value = parsedDate.date;
+            document.getElementById('editMilestoneDateTime').value = parsedDate.time;
+            document.getElementById('editMilestoneDateLabel').value = parsedDate.label;
+            document.getElementById('editMilestoneYear').value = parsedDate.year || (/^\d{4}$/.test(storedYear) ? storedYear : '');
+            document.getElementById('editMilestoneTitle').value = milestone.title || '';
+            document.getElementById('editMilestoneLocation').value = milestone.location || '';
+            document.getElementById('editMilestoneMapPin').value = milestone.mapUrl || '';
+            document.getElementById('editMilestoneMapPinDetails').open = Boolean(milestone.mapUrl);
+            document.getElementById('editTimelineSide').value = milestone.timelineSide === 'right' ? 'right' : 'left';
+            document.getElementById('editMilestoneStory').value = milestone.story || '';
+            const imageSettings = normalizeImageSettings(milestone);
+            document.getElementById('editGalleryStyle').value = imageSettings.galleryStyle;
+            document.getElementById('editImageOrientation').value = imageSettings.orientation;
+            document.getElementById('editImageRotation').value = imageSettings.rotation;
+            document.getElementById('editImageSkew').value = imageSettings.skew;
+            document.getElementById('editCardTilt').value = imageSettings.cardTilt;
+            document.getElementById('editMilestonePhoto').value = '';
+            clearEditorPreviewImages('edit');
+            editorPreviewImages.edit = getMilestoneImages(milestone).slice(0, 3);
+            selectImageStyle('edit', imageSettings.galleryStyle);
+            selectImageOrientation('edit', imageSettings.orientation);
+            updateImagePreview('edit');
+            document.getElementById('removeMilestonePhotoBtn').classList.toggle('hidden', !getMilestoneImages(milestone).length);
+            document.getElementById('editMilestoneForm').classList.remove('hidden');
+            document.getElementById('editMilestoneForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function cancelMilestoneEdit() {
+            document.getElementById('editMilestoneForm').classList.add('hidden');
+            document.getElementById('editMilestoneForm').reset();
+            clearEditorPreviewImages('edit');
+        }
+
+        function removeMilestonePhoto() {
+            const index = Number(document.getElementById('editMilestoneIndex').value);
+            const milestone = appState.milestones[index];
+            if (!milestone) return;
+            document.getElementById('editMilestonePhoto').value = '';
+            clearEditorPreviewImages('edit');
+            milestone.image = null;
+            milestone.images = [];
+            saveState();
+            renderTimeline();
+            renderManageList();
+            document.getElementById('removeMilestonePhotoBtn').classList.add('hidden');
+            updateImagePreview('edit');
+            showToast('Memory media removed');
+        }
+
+        function handleSaveMilestone(e) {
+            e.preventDefault();
+            if (editorPreviewPending.edit) {
+                showToast('Wait for photos to finish preparing');
+                return;
+            }
+            const index = Number(document.getElementById('editMilestoneIndex').value);
+            const milestone = appState.milestones[index];
+            if (!milestone) return;
+            const mapPin = normalizeGoogleMapsPin(document.getElementById('editMilestoneMapPin').value);
+            if (mapPin === null) {
+                showToast('Enter a Google Maps link or valid latitude, longitude coordinates');
+                return;
+            }
+
+            const images = editorPreviewImages.edit.slice(0, 3);
+            const imageSettings = normalizeImageSettings({
+                galleryStyle: document.getElementById('editGalleryStyle').value,
+                imageOrientation: document.getElementById('editImageOrientation').value,
+                imageRotation: document.getElementById('editImageRotation').value,
+                imageSkew: document.getElementById('editImageSkew').value,
+                cardTilt: document.getElementById('editCardTilt').value
+            });
+            milestone.dateDisplay = formatDateDisplay('edit');
+            milestone.year = document.getElementById('editMilestoneYear').value.trim();
+            milestone.title = document.getElementById('editMilestoneTitle').value.trim();
+            milestone.location = document.getElementById('editMilestoneLocation').value.trim();
+            milestone.mapUrl = mapPin;
+            milestone.timelineSide = document.getElementById('editTimelineSide').value === 'right' ? 'right' : 'left';
+            milestone.story = document.getElementById('editMilestoneStory').value.trim();
+            milestone.galleryStyle = imageSettings.galleryStyle;
+            milestone.imageOrientation = imageSettings.orientation;
+            milestone.imageRotation = imageSettings.rotation;
+            milestone.imageSkew = imageSettings.skew;
+            milestone.cardTilt = imageSettings.cardTilt;
+            milestone.images = images;
+            milestone.image = null;
+
+            saveState();
+            renderTimeline();
+            renderManageList();
+            cancelMilestoneEdit();
+            showToast('Memory updated');
+        }
+
+        function moveMilestone(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= appState.milestones.length) return;
+            cancelMilestoneEdit();
+            const memory = appState.milestones.splice(index, 1)[0];
+            appState.milestones.splice(target, 0, memory);
+            saveState();
+            renderTimeline();
+            renderManageList();
+            showToast(direction < 0 ? 'Memory moved up' : 'Memory moved down');
+        }
+
+        function deleteMilestone(index) {
+            if (appState.milestones.length <= 1) {
+                showToast('Keep at least one memory on the timeline');
+                return;
+            }
+            cancelMilestoneEdit();
+            appState.milestones.splice(index, 1);
+            saveState();
+            renderTimeline();
+            renderManageList();
+            showToast('Memory removed');
+        }
+
+        function resetToDefaultTimeline() {
+            cancelMilestoneEdit();
+            appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveState();
+            renderTimeline();
+            renderManageList();
+            showToast('Reset to default timeline');
+        }
+
+        // Export a self-contained HTML file with all user's custom photos & edits baked in
+        async function exportStandaloneHTML() {
+            showToast('Preparing your webpage download…');
+            try {
+                const cloneDoc = document.documentElement.cloneNode(true);
+                const modalInClone = cloneDoc.querySelector('#editorModal');
+                if (modalInClone) {
+                    modalInClone.classList.add('hidden');
+                    modalInClone.classList.remove('flex');
+                }
+                const exportState = JSON.parse(JSON.stringify(appState, function (key, value) {
+                    return key === 'src' && this.type === 'video' ? undefined : value;
+                }));
+                for (const milestone of exportState.milestones || []) {
+                    if (!Array.isArray(milestone.images)) continue;
+                    for (const media of milestone.images) {
+                        if (!media || media.type !== 'video') continue;
+                        const video = media.videoId ? await getStoredVideo(media.videoId) : null;
+                        if (!video) throw new Error(`Could not load ${media.name || 'a video'} for export.`);
+                        media.embeddedData = await readBlobAsDataUrl(video);
+                        delete media.videoId;
+                    }
+                }
+                let htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+                htmlContent = htmlContent.replace(
+                    /const DEFAULT_DATA = \{[\s\S]*?\n        \};/,
+                    `const DEFAULT_DATA = ${JSON.stringify(exportState)};`
+                );
+
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'our-story-2023-06-21.html';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                showToast('Downloaded your customized webpage!');
+            } catch (error) {
+                console.error('Could not export the customized webpage:', error);
+                showToast(error.message || 'Could not export your webpage');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2800);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Initialize Everything on Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            setTheme(COLOR_THEMES[appState.theme] ? appState.theme : 'rose', false);
+            await hydrateSavedVideos();
+            const backgroundMusic = document.getElementById('backgroundMusic');
+            backgroundMusic.volume = Number(document.getElementById('musicVolume').value);
+            backgroundMusic.addEventListener('play', () => updateMusicButton(true));
+            backgroundMusic.addEventListener('pause', () => updateMusicButton(false));
+            backgroundMusic.addEventListener('error', () => {
+                if (backgroundMusic.src) showToast('Could not load this audio file');
+                updateMusicButton(false);
+            });
+            ['new', 'edit'].forEach(prefix => {
+                document.getElementById(`${prefix}ImageRotation`).min = -IMAGE_ANGLE_LIMITS.rotation;
+                document.getElementById(`${prefix}ImageRotation`).max = IMAGE_ANGLE_LIMITS.rotation;
+                document.getElementById(`${prefix}ImageSkew`).min = -IMAGE_ANGLE_LIMITS.skew;
+                document.getElementById(`${prefix}ImageSkew`).max = IMAGE_ANGLE_LIMITS.skew;
+                document.getElementById(`${prefix}CardTilt`).min = -IMAGE_ANGLE_LIMITS.cardTilt;
+                document.getElementById(`${prefix}CardTilt`).max = IMAGE_ANGLE_LIMITS.cardTilt;
+            });
+            renderImagePresetControls();
+            renderTimeline();
+            updateImagePreview('new');
+            updateLiveTimers();
+            setInterval(updateLiveTimers, 1000);
+            window.addEventListener('scroll', handleScrollProgress, { passive: true });
+            handleScrollProgress();
+        });
+    </script>
+</body>
+</html>
