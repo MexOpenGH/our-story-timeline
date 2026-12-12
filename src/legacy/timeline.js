@@ -93,6 +93,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         let photoViewerCloseTimer = null;
         let photoViewerClosing = false;
         let musicTracks = [];
+        const storyCardDrafts = new Map();
         let sharedSaveTimer = null;
         let sharedSaveRevision = 0;
         let stopSharedTimeline = null;
@@ -1263,22 +1264,70 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 </details>`;
         }
 
-        function updateStoryCardSetting(index, key, value) {
-            if (!requireStoryAdmin()) return;
+        function getStoryCardDraftKey(index) {
+            return appState.milestones[index]?.id || `milestone-${index}`;
+        }
+
+        function getStoryCardPreviewItem(index) {
+            const item = appState.milestones[index];
+            const draft = storyCardDrafts.get(getStoryCardDraftKey(index));
+            if (!item || !draft) return item;
+            return {
+                ...item,
+                ...draft,
+                storyCardColors: {
+                    ...normalizeStoryCardColors(item),
+                    ...(draft.storyCardColors || {})
+                },
+                storyCardFonts: {
+                    ...normalizeStoryCardFonts(item),
+                    ...(draft.storyCardFonts || {})
+                }
+            };
+        }
+
+        function updateStoryCardDraft(index, changes) {
             const item = appState.milestones[index];
             if (!item) return;
+            const draftKey = getStoryCardDraftKey(index);
+            const current = storyCardDrafts.get(draftKey) || {};
+            storyCardDrafts.set(draftKey, {
+                ...current,
+                ...changes,
+                ...(changes.storyCardColors ? {
+                    storyCardColors: {
+                        ...normalizeStoryCardColors(item),
+                        ...(current.storyCardColors || {}),
+                        ...changes.storyCardColors
+                    }
+                } : {}),
+                ...(changes.storyCardFonts ? {
+                    storyCardFonts: {
+                        ...normalizeStoryCardFonts(item),
+                        ...(current.storyCardFonts || {}),
+                        ...changes.storyCardFonts
+                    }
+                } : {})
+            });
+        }
+
+        function updateStoryCardSetting(index, key, value) {
+            if (!requireStoryAdmin()) return;
+            const item = getStoryCardPreviewItem(index);
+            if (!item) return;
             const structuralChange = key === 'galleryStyle' || key === 'orientation';
+            const changes = {};
             if (key === 'galleryStyle') {
                 if (!Object.prototype.hasOwnProperty.call(IMAGE_PRESETS, value)) return;
-                item.galleryStyle = value;
+                changes.galleryStyle = value;
             } else if (key === 'orientation') {
                 if (value !== 'landscape' && value !== 'portrait') return;
-                item.imageOrientation = value;
+                changes.imageOrientation = value;
             } else if (['imageRotation', 'imageSkew', 'cardTilt'].includes(key)) {
                 const settings = normalizeImageSettings({ ...item, [key]: value });
-                item.imageRotation = settings.rotation;
-                item.imageSkew = settings.skew;
-                item.cardTilt = settings.cardTilt;
+                changes.imageRotation = settings.rotation;
+                changes.imageSkew = settings.skew;
+                changes.cardTilt = settings.cardTilt;
                 const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
                 const output = card?.querySelector(`[data-story-angle-output="${key}"]`);
                 if (output) output.value = `${settings[key === 'imageRotation' ? 'rotation' : key === 'imageSkew' ? 'skew' : 'cardTilt']}°`;
@@ -1286,7 +1335,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 return;
             }
 
-            saveState();
+            updateStoryCardDraft(index, changes);
             if (structuralChange) {
                 const customizerWasOpen = document.querySelector(`.story-card-customizer[data-story-customizer-index="${index}"]`)?.open || false;
                 renderTimeline();
@@ -1297,8 +1346,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
             if (!card) return;
-            applyStoryCardCustomization(card, item);
-            const settings = normalizeImageSettings(item);
+            const previewItem = getStoryCardPreviewItem(index);
+            applyStoryCardCustomization(card, previewItem);
+            const settings = normalizeImageSettings(previewItem);
             card.querySelectorAll('.memory-gallery__photo[data-photo-index]').forEach(photo => {
                 photo.style.cssText = photoTransformStyle(settings, Number(photo.dataset.photoIndex));
             });
@@ -1307,37 +1357,53 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         function updateStoryCardColor(index, key, value) {
             if (!requireStoryAdmin()) return;
             if (!Object.prototype.hasOwnProperty.call(STORY_CARD_COLOR_VARIABLES, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
-            const item = appState.milestones[index];
+            const item = getStoryCardPreviewItem(index);
             if (!item) return;
-            item.storyCardColors = normalizeStoryCardColors(item);
-            item.storyCardColors[key] = value;
+            updateStoryCardDraft(index, { storyCardColors: { [key]: value } });
             const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
-            if (card) applyStoryCardCustomization(card, item);
-            saveState();
+            if (card) applyStoryCardCustomization(card, getStoryCardPreviewItem(index));
         }
 
         function updateStoryCardFont(index, type, value) {
             if (!requireStoryAdmin()) return;
             if (!Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS, type) || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
-            const item = appState.milestones[index];
+            const item = getStoryCardPreviewItem(index);
             if (!item) return;
-            item.storyCardFonts = normalizeStoryCardFonts(item);
-            item.storyCardFonts[type] = value;
+            updateStoryCardDraft(index, { storyCardFonts: { [type]: value } });
             const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
-            if (card) applyStoryCardCustomization(card, item);
-            saveState();
+            if (card) applyStoryCardCustomization(card, getStoryCardPreviewItem(index));
         }
 
         async function saveTimelineNow(index) {
             if (!requireStoryAdmin()) return;
             if (!appState.milestones[index]) return;
-            const savedLocally = saveLocalState();
-            if (!firebaseConfigured) {
-                if (savedLocally) showToast('Card settings saved on this device');
-                return;
-            }
             if (applyingSharedState) {
                 showToast('Wait for shared changes to finish loading');
+                return;
+            }
+            const draftKey = getStoryCardDraftKey(index);
+            const draft = storyCardDrafts.get(draftKey);
+            if (!draft) {
+                showToast('Change a card setting before saving');
+                return;
+            }
+            appState.milestones[index] = {
+                ...appState.milestones[index],
+                ...draft,
+                storyCardColors: {
+                    ...normalizeStoryCardColors(appState.milestones[index]),
+                    ...(draft.storyCardColors || {})
+                },
+                storyCardFonts: {
+                    ...normalizeStoryCardFonts(appState.milestones[index]),
+                    ...(draft.storyCardFonts || {})
+                }
+            };
+            storyCardDrafts.delete(draftKey);
+            const savedLocally = saveLocalState();
+            if (!firebaseConfigured) {
+                renderTimeline();
+                if (savedLocally) showToast('Card settings saved on this device');
                 return;
             }
 
@@ -1679,7 +1745,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const container = document.getElementById('milestonesContainer');
             container.innerHTML = '';
 
-            appState.milestones.forEach((item, index) => {
+            appState.milestones.forEach((savedItem, index) => {
+                const item = getStoryCardPreviewItem(index) || savedItem;
                 const article = document.createElement('article');
                 article.className = 'milestone-card relative flex flex-col md:flex-row items-start md:items-center';
                 article.setAttribute('data-year', item.year);
