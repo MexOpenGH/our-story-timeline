@@ -1,5 +1,5 @@
 <audio id="backgroundMusic" loop preload="none"></audio>
-    <aside class="fixed bottom-5 left-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2 sm:left-6">
+    <aside class="music-dock fixed bottom-5 left-4 z-40 flex max-w-[calc(100vw-2rem)] flex-col items-start gap-2 sm:left-6">
         <details id="themePicker" class="relative">
             <summary class="editorial-glass flex cursor-pointer list-none items-center gap-2 rounded-full px-4 py-2.5 text-xs uppercase tracking-wider text-cream shadow-2xl">
                 <span class="theme-swatch" style="background:#D8A48F" aria-hidden="true"></span>
@@ -23,32 +23,40 @@
                 </button>
             </div>
         </details>
-        <div class="editorial-glass flex flex-wrap items-center gap-2 rounded-2xl px-3 py-2 shadow-2xl">
-            <label for="backgroundMusicFile" class="music-control cursor-pointer rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-cream transition-colors hover:border-rosegold hover:text-rosegold">
-                Add music
-            </label>
-            <input id="backgroundMusicFile" type="file" accept="audio/*" multiple class="hidden" onchange="loadBackgroundMusic(event)">
-            <div class="music-track-picker flex min-w-0 items-center gap-1.5">
-                <span class="text-[9px] uppercase tracking-wider text-sand/60">Tracks</span>
-                <select id="musicTrackList" class="music-control music-track-select min-w-0 max-w-28 rounded-full border border-cream/15 px-2.5 py-2 text-[10px] text-cream" onchange="selectMusicTrack(this.value)" aria-label="Music list">
-                    <option value="">Music list</option>
-                </select>
-                <button type="button" class="music-control grid h-8 w-8 shrink-0 place-items-center rounded-full border border-cream/15 text-sand transition-colors hover:border-red-300 hover:text-red-300" onclick="removeCurrentMusicTrack()" aria-label="Remove selected music" title="Remove selected music">
-                    ×
+        <section class="music-player editorial-glass" aria-label="Background music player">
+            <header class="music-player__header">
+                <div class="music-player__identity">
+                    <img class="music-player__artwork" src="./music-artwork.svg" alt="" aria-hidden="true">
+                    <div class="min-w-0">
+                        <p class="music-player__eyebrow">Our soundtrack</p>
+                        <p id="musicTrackName" class="music-player__current" aria-live="polite">Choose a song to begin</p>
+                    </div>
+                </div>
+                <button id="musicToggleButton" type="button" class="music-play-button" onclick="toggleBackgroundMusic()" disabled aria-label="Play background music">
+                    Play
                 </button>
+            </header>
+            <div class="music-player__controls">
+                <label for="backgroundMusicFile" class="music-add-button">＋ Add music</label>
+                <input id="backgroundMusicFile" type="file" accept="audio/*" multiple class="hidden" onchange="loadBackgroundMusic(event)">
+                <label class="music-volume-control" title="Music volume">
+                    <span>Volume</span>
+                    <input id="musicVolume" class="music-volume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Music volume" oninput="setMusicVolume(this.value)">
+                </label>
+                <button id="musicRemoveTrackButton" type="button" class="music-remove-button" onclick="removeCurrentMusicTrack()" disabled aria-label="Remove selected music" title="Remove selected music">×</button>
             </div>
-            <button id="musicToggleButton" type="button" class="music-control rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="toggleBackgroundMusic()" disabled aria-label="Play background music">
-                Play
-            </button>
-            <label class="flex items-center gap-2 text-[10px] text-sand" title="Music volume">
-                <span class="sr-only">Music volume</span>
-                <input id="musicVolume" class="music-volume w-16" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Music volume" oninput="setMusicVolume(this.value)">
-            </label>
-            <button type="button" class="back-to-top rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top">
-                Top
-            </button>
-            <span id="musicTrackName" class="hidden max-w-28 truncate text-[10px] text-sand/75 sm:inline" aria-live="polite"></span>
-        </div>
+            <div class="music-library-heading">
+                <span>Your playlist</span>
+                <span id="musicTrackCount">0 tracks</span>
+            </div>
+            <div id="musicTrackList" class="music-track-list" role="group" aria-label="Your music playlist">
+                <p class="music-track-empty">Your playlist is empty. Add a song to get started.</p>
+            </div>
+            <p class="music-player__note">Music is saved in this browser</p>
+        </section>
+        <button type="button" class="back-to-top rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" aria-label="Back to top">
+            Top
+        </button>
     </aside>
 
     <!-- ===================================================================== -->

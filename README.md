@@ -6,6 +6,8 @@ A React and Vite project for an interactive relationship timeline.
 
 The site uses Firebase Realtime Database on the no-cost Spark plan to share its timeline, photos, and videos across visitors. Media is stored inline with the shared timeline, so it counts toward Firebase's free storage and download quotas. When a quota is reached, Firebase may pause requests; this setup does not enable paid billing. Without Firebase configuration, the site uses this browser's local storage only.
 
+Background music files and playlist settings are stored in this browser's IndexedDB. Music files do not sync across visitors; add the audio files again on other browsers or devices.
+
 This project is configured for public editing: anyone can change or remove shared timeline content and upload media. Public uploads can exhaust the free quotas and make syncing temporarily unavailable.
 
 1. Register a Firebase Web app and create a Realtime Database in the same project.
