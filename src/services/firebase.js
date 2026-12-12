@@ -1,24 +1,19 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { get, getDatabase, onValue, ref, serverTimestamp, set } from 'firebase/database';
-import { deleteObject, getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage';
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-const { storageBucket, ...databaseConfig } = config;
-export const isFirebaseConfigured = Object.values(databaseConfig).every(Boolean);
-export const isFirebaseStorageConfigured = isFirebaseConfigured && Boolean(storageBucket);
+export const isFirebaseConfigured = Object.values(config).every(Boolean);
 
 let database;
 let sharedTimeline;
-let storage;
 let sharedMusicTracks;
 
 if (isFirebaseConfigured) {
@@ -26,7 +21,6 @@ if (isFirebaseConfigured) {
   database = getDatabase(app);
   sharedTimeline = ref(database, 'timeline');
   sharedMusicTracks = ref(database, 'musicLibrary/tracks');
-  if (isFirebaseStorageConfigured) storage = getStorage(app, `gs://${config.storageBucket}`);
 }
 
 export async function loadSharedTimeline() {
@@ -53,36 +47,56 @@ export async function saveSharedTimeline(state) {
 }
 
 export async function uploadSharedMusicTrack(id, file, name) {
-  if (!storage || !sharedMusicTracks) throw new Error('Firebase Storage is not configured.');
-  const path = `music/${id}`;
-  const fileRef = storageRef(storage, path);
-  await uploadBytes(fileRef, file, { contentType: file.type || 'audio/mpeg' });
+  if (!sharedMusicTracks) throw new Error('Firebase Realtime Database is not configured.');
+  if (file.size > 6 * 1024 * 1024) throw new Error('Music files must be 6 MB or smaller to save in Realtime Database.');
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error || new Error('Could not read this music file.'));
+    reader.onabort = () => reject(new Error('Reading this music file was cancelled.'));
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+  await set(ref(database, `musicLibrary/files/${id}`), dataUrl);
   try {
-    await set(ref(database, `musicLibrary/tracks/${id}`), { id, name, path });
-    return { id, name, path, url: await getDownloadURL(fileRef) };
+    await set(ref(database, `musicLibrary/tracks/${id}`), {
+      id,
+      name,
+      contentType: file.type || 'audio/mpeg',
+      size: file.size,
+      storage: 'realtime-database',
+      updatedAt: serverTimestamp(),
+    });
+    return { id, name, remote: true };
   } catch (error) {
-    await deleteObject(fileRef).catch(() => {});
+    await set(ref(database, `musicLibrary/files/${id}`), null).catch(() => {});
     throw error;
   }
 }
 
 export async function loadSharedMusicTracks() {
-  if (!storage || !sharedMusicTracks) return [];
+  if (!sharedMusicTracks) return [];
   const snapshot = await get(sharedMusicTracks);
   if (!snapshot.exists()) return [];
-  const tracks = Object.values(snapshot.val()).filter(track => track && track.id && track.path);
-  const results = await Promise.allSettled(tracks.map(async track => ({
+  return Object.values(snapshot.val())
+    .filter(track => track && track.id && track.storage === 'realtime-database')
+    .map(track => ({
       id: track.id,
       name: track.name || 'Untitled track',
-      path: track.path,
-      url: await getDownloadURL(storageRef(storage, track.path)),
+      url: '',
       remote: true,
-    })));
-  return results.filter(result => result.status === 'fulfilled').map(result => result.value);
+    }));
 }
 
-export async function deleteSharedMusicTrack(id, path) {
-  if (!storage || !sharedMusicTracks) throw new Error('Firebase Storage is not configured.');
-  await deleteObject(storageRef(storage, path));
-  await set(ref(database, `musicLibrary/tracks/${id}`), null);
+export async function loadSharedMusicFile(id) {
+  if (!database) throw new Error('Firebase Realtime Database is not configured.');
+  const snapshot = await get(ref(database, `musicLibrary/files/${id}`));
+  return snapshot.exists() ? snapshot.val() : null;
+}
+
+export async function deleteSharedMusicTrack(id) {
+  if (!database || !sharedMusicTracks) throw new Error('Firebase Realtime Database is not configured.');
+  await Promise.all([
+    set(ref(database, `musicLibrary/files/${id}`), null),
+    set(ref(database, `musicLibrary/tracks/${id}`), null),
+  ]);
 }

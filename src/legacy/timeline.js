@@ -6,7 +6,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         const MUSIC_STORAGE_KEY = `${STORAGE_KEY}_music_library`;
         const MUSIC_PREFERENCES_ID = '__playlist_preferences__';
         const MUSIC_DOCK_STATE_KEY = `${STORAGE_KEY}_music_dock_state`;
-        const MAX_SHARED_MUSIC_BYTES = 50 * 1024 * 1024;
+        const MAX_SHARED_MUSIC_BYTES = 6 * 1024 * 1024;
         const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
         const CARD_TILT_MIGRATION_KEY = `${STORAGE_KEY}_card_tilt_upright_v1`;
         const firebaseConfigured = Boolean(
@@ -17,7 +17,6 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             && import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
             && import.meta.env.VITE_FIREBASE_APP_ID
         );
-        const firebaseStorageConfigured = firebaseConfigured && Boolean(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET);
         const COLOR_THEMES = {
             rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
             ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
@@ -601,7 +600,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const volume = Number(document.getElementById('musicVolume').value);
             try {
                 const preferences = {
-                    tracks: musicTracks.map(({ id, name, remote, path }) => ({ id, name, ...(remote ? { remote: true, path } : {}) })),
+                    tracks: musicTracks.map(({ id, name, remote }) => ({ id, name, ...(remote ? { remote: true } : {}) })),
                     selectedTrackId: audio.dataset.trackId || '',
                     volume
                 };
@@ -624,11 +623,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         async function restoreMusicLibrary() {
             const audio = document.getElementById('backgroundMusic');
             const volumeInput = document.getElementById('musicVolume');
-            document.getElementById('musicPlayerNote').textContent = firebaseStorageConfigured
-                ? 'Shared with everyone through Firebase'
-                : firebaseConfigured
-                    ? 'Music stays on this device · Add Firebase Storage to share'
-                    : 'Music is saved in this browser';
+            document.getElementById('musicPlayerNote').textContent = firebaseConfigured
+                ? 'Shared with everyone through Firebase Realtime Database'
+                : 'Music is saved in this browser';
             audio.volume = Number(volumeInput.value);
             let saved;
             let migrateLegacyPreferences = false;
@@ -663,7 +660,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                         id: savedTrack.id,
                         name: savedTrack.name,
                         url: URL.createObjectURL(file),
-                        ...(savedTrack.remote && savedTrack.path ? { remote: true, path: savedTrack.path } : {})
+                        ...(savedTrack.remote ? { remote: true } : {})
                     });
                 } catch (error) {
                     console.error('Could not restore a saved music file:', error);
@@ -672,13 +669,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 }
             }
 
-            if (firebaseStorageConfigured) {
+            if (firebaseConfigured) {
                 try {
                     const service = await getFirebaseService();
                     const sharedTracks = await service.loadSharedMusicTracks();
                     sharedTracks.forEach(sharedTrack => {
                         const localTrack = musicTracks.find(track => track.id === sharedTrack.id);
-                        if (localTrack) Object.assign(localTrack, { remote: true, path: sharedTrack.path });
+                        if (localTrack) Object.assign(localTrack, { remote: true });
                         else musicTracks.push(sharedTrack);
                     });
                 } catch (error) {
@@ -696,8 +693,12 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const selectedTrack = musicTracks.find(track => track.id === saved.selectedTrackId);
             if (selectedTrack) {
                 audio.dataset.trackId = selectedTrack.id;
-                audio.src = selectedTrack.url;
-                audio.load();
+                if (selectedTrack.url) {
+                    audio.src = selectedTrack.url;
+                    audio.load();
+                } else {
+                    audio.removeAttribute('src');
+                }
                 document.getElementById('musicTrackName').textContent = selectedTrack.name;
                 document.getElementById('musicToggleButton').disabled = false;
             }
@@ -717,10 +718,19 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         async function playBackgroundMusic() {
             const audio = document.getElementById('backgroundMusic');
             try {
+                const selectedTrackId = audio.dataset.trackId;
+                const selectedTrack = musicTracks.find(track => track.id === selectedTrackId);
+                if (selectedTrack?.remote && !selectedTrack.url) {
+                    const service = await getFirebaseService();
+                    selectedTrack.url = await service.loadSharedMusicFile(selectedTrack.id);
+                    if (!selectedTrack.url) throw new Error('This track is missing from Firebase Realtime Database.');
+                    audio.src = selectedTrack.url;
+                    audio.load();
+                }
                 await audio.play();
             } catch (error) {
                 console.warn('Could not play selected background music:', error);
-                showToast('Could not play this audio file');
+                showToast(error.message || 'Could not play this audio file');
             }
         }
 
@@ -736,15 +746,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             let lastAddedTrackId = '';
             let failedCount = 0;
-            let needsStorageSetup = false;
             for (const file of validFiles) {
                 try {
                     const id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`;
                     let sharedTrack = null;
-                    if (firebaseConfigured && !firebaseStorageConfigured) needsStorageSetup = true;
-                    if (firebaseStorageConfigured) {
+                    if (firebaseConfigured) {
                         if (file.size > MAX_SHARED_MUSIC_BYTES) {
-                            throw new Error('Music files must be 50 MB or smaller to sync.');
+                            throw new Error('Music files must be 6 MB or smaller to save in Firebase Realtime Database.');
                         }
                         const service = await getFirebaseService();
                         sharedTrack = await service.uploadSharedMusicTrack(id, file, file.name);
@@ -754,13 +762,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                         id,
                         name: file.name,
                         url: URL.createObjectURL(file),
-                        ...(sharedTrack ? { remote: true, path: sharedTrack.path } : {})
+                        ...(sharedTrack ? { remote: true } : {})
                     });
                     lastAddedTrackId = id;
                 } catch (error) {
                     console.error('Could not add a music file:', error);
-                    if (error.message.includes('50 MB or smaller')) showToast(error.message);
-                    else if (firebaseStorageConfigured) showToast('Firebase upload failed. Check Storage setup, billing, and rules.');
+                    if (error.message.includes('6 MB or smaller')) showToast(error.message);
+                    else if (firebaseConfigured) showToast('Firebase music save failed. Check Realtime Database rules and storage limits.');
                     failedCount += 1;
                 }
             }
@@ -768,9 +776,6 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             renderMusicTrackList();
             if (lastAddedTrackId) selectMusicTrack(lastAddedTrackId);
             else if (failedCount) showToast('Could not save the selected music');
-            if (needsStorageSetup && lastAddedTrackId) {
-                showToast('Saved on this device. Add Firebase Storage bucket settings to sync music.');
-            }
             if (failedCount && lastAddedTrackId) {
                 showToast(`${failedCount} music file${failedCount === 1 ? '' : 's'} could not be saved`);
             }
@@ -817,7 +822,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             });
         }
 
-        function selectMusicTrack(trackId) {
+        async function selectMusicTrack(trackId) {
             const audio = document.getElementById('backgroundMusic');
             const track = musicTracks.find(item => item.id === trackId);
             if (!track) {
@@ -833,7 +838,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             }
 
             audio.dataset.trackId = track.id;
-            audio.src = track.url;
+            if (track.url) audio.src = track.url;
+            else audio.removeAttribute('src');
             audio.volume = Number(document.getElementById('musicVolume').value);
             document.getElementById('musicTrackName').textContent = track.name;
             document.getElementById('musicToggleButton').disabled = false;
@@ -850,9 +856,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             if (index === -1) return;
             const [track] = musicTracks.splice(index, 1);
             try {
-                if (track.remote && firebaseStorageConfigured) {
+                if (track.remote && firebaseConfigured) {
                     const service = await getFirebaseService();
-                    await service.deleteSharedMusicTrack(track.id, track.path);
+                    await service.deleteSharedMusicTrack(track.id);
                 }
                 await deleteStoredMusicFile(track.id);
             } catch (error) {
@@ -867,7 +873,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             delete audio.dataset.trackId;
             document.getElementById('musicTrackName').textContent = 'Choose a song to begin';
             document.getElementById('musicToggleButton').disabled = true;
-            URL.revokeObjectURL(track.url);
+            if (track.url?.startsWith('blob:')) URL.revokeObjectURL(track.url);
             renderMusicTrackList();
             saveMusicPreferences();
             showToast('Music track removed');

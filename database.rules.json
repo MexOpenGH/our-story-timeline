@@ -9,7 +9,12 @@
     },
     "musicLibrary": {
       ".read": true,
-      ".write": true
+      ".write": true,
+      "files": {
+        "$trackId": {
+          ".validate": "newData.isString() && newData.val().length <= 9000000"
+        }
+      }
     }
   }
 }
