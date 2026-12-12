@@ -1,5 +1,5 @@
 import { DEFAULT_DATA } from '../data/defaultTimeline.js';
-import { serializeState } from '../utils/historyStore.js';
+import { serializeState, serializeStateForComparison } from '../utils/historyStore.js';
 // Exact Starting Timestamp: June 21, 2023 at 22:15:00
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
@@ -7,7 +7,7 @@ import { serializeState } from '../utils/historyStore.js';
             import.meta.env.VITE_FIREBASE_API_KEY
             && import.meta.env.VITE_FIREBASE_AUTH_DOMAIN
             && import.meta.env.VITE_FIREBASE_PROJECT_ID
-            && import.meta.env.VITE_FIREBASE_STORAGE_BUCKET
+            && import.meta.env.VITE_FIREBASE_DATABASE_URL
             && import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
             && import.meta.env.VITE_FIREBASE_APP_ID
         );
@@ -67,7 +67,6 @@ import { serializeState } from '../utils/historyStore.js';
         let sharedSaveRevision = 0;
         let stopSharedTimeline = null;
         let applyingSharedState = false;
-        const uploadedMediaCache = new Map();
         let firebaseServicePromise = null;
         let videoDatabasePromise = null;
         let timelineObserver = null;
@@ -135,46 +134,23 @@ import { serializeState } from '../utils/historyStore.js';
             return firebaseServicePromise;
         }
 
-        async function uploadMediaOnce(key, blob, name) {
-            let upload = uploadedMediaCache.get(key);
-            if (!upload) {
-                upload = getFirebaseService().then(service => service.uploadSharedMedia(blob, name));
-                uploadedMediaCache.set(key, upload);
-            }
-            try {
-                return await upload;
-            } catch (error) {
-                uploadedMediaCache.delete(key);
-                throw error;
-            }
-        }
-
         async function prepareSharedMedia(media) {
-            if (typeof media === 'string' && media.startsWith('data:')) {
-                const blob = await fetch(media).then(response => response.blob());
-                const uploaded = await uploadMediaOnce(media, blob, 'memory-photo.jpg');
-                return uploaded.url;
-            }
             if (!media || typeof media !== 'object' || media.type !== 'video') return media;
 
-            if (media.storagePath) {
+            if (media.embeddedData) {
                 return {
                     ...media,
-                    src: await getFirebaseService().then(service => service.getSharedMediaUrl(media.storagePath))
+                    sharedId: media.sharedId || media.videoId || crypto.randomUUID()
                 };
             }
-            if (media.videoId) {
-                const video = await getStoredVideo(media.videoId);
-                if (!video) throw new Error(`Could not load ${media.name || 'a video'} for sharing.`);
-                const uploaded = await uploadMediaOnce(`video:${media.videoId}`, video, media.name || 'memory-video.mp4');
-                return {
-                    type: 'video',
-                    storagePath: uploaded.path,
-                    name: media.name || 'Video',
-                    src: uploaded.url
-                };
-            }
-            return media;
+            const video = media.videoId ? await getStoredVideo(media.videoId) : null;
+            if (!video) throw new Error(`Could not load ${media.name || 'a video'} for sharing.`);
+            return {
+                type: 'video',
+                sharedId: media.sharedId || media.videoId,
+                embeddedData: await readBlobAsDataUrl(video),
+                name: media.name || 'Video'
+            };
         }
 
         async function publishSharedState(revision) {
@@ -193,12 +169,13 @@ import { serializeState } from '../utils/historyStore.js';
             if (revision !== sharedSaveRevision) return;
 
             appState = nextState;
+            await hydrateSavedVideos();
             saveLocalState();
             renderTimeline();
         }
 
         function applySharedState(state) {
-            if (!state || serializeState(state) === serializeState(appState)) return;
+            if (!state || serializeStateForComparison(state) === serializeStateForComparison(appState)) return;
             if (sharedSaveTimer) {
                 clearTimeout(sharedSaveTimer);
                 sharedSaveTimer = null;
@@ -274,18 +251,11 @@ import { serializeState } from '../utils/historyStore.js';
                 if (!Array.isArray(milestone.images)) continue;
                 const hydrated = [];
                 for (const media of milestone.images) {
-                    if (!media || media.type !== 'video' || (!media.videoId && !media.embeddedData && !media.storagePath)) {
+                    if (!media || media.type !== 'video' || (!media.videoId && !media.embeddedData)) {
                         hydrated.push(media);
                         continue;
                     }
                     try {
-                        if (media.storagePath) {
-                            hydrated.push({
-                                ...media,
-                                src: await getFirebaseService().then(service => service.getSharedMediaUrl(media.storagePath))
-                            });
-                            continue;
-                        }
                         const blob = media.embeddedData
                             ? await fetch(media.embeddedData).then(response => response.blob())
                             : await getStoredVideo(media.videoId);
@@ -295,7 +265,9 @@ import { serializeState } from '../utils/historyStore.js';
                         }
                         const videoId = media.videoId || await storeVideoFile(blob);
                         hydrated.push({
+                            ...media,
                             type: 'video',
+                            sharedId: media.sharedId || media.videoId,
                             videoId,
                             name: media.name || 'Video',
                             src: URL.createObjectURL(blob)
@@ -308,7 +280,7 @@ import { serializeState } from '../utils/historyStore.js';
                 }
                 milestone.images = hydrated;
             }
-            if (importedVideo) saveState();
+            if (importedVideo) saveLocalState();
             if (missingVideo) showToast('Some saved videos could not be loaded');
         }
 
@@ -556,7 +528,7 @@ import { serializeState } from '../utils/historyStore.js';
         function getMilestoneImages(item) {
             if (Array.isArray(item.images) && item.images.length) {
                 return item.images.filter(image => typeof image === 'string' && image
-                    || image && image.type === 'video' && (image.videoId || image.embeddedData || image.storagePath));
+                    || image && image.type === 'video' && (image.videoId || image.embeddedData));
             }
             return item.image ? [item.image] : [];
         }

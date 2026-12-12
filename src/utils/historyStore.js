@@ -5,7 +5,15 @@ let databasePromise;
 
 export function serializeState(state) {
   return JSON.stringify(state, function (key, value) {
-    return key === 'src' && this.type === 'video' ? undefined : value;
+    if (this.type === 'video' && (key === 'src' || key === 'embeddedData')) return undefined;
+    return value;
+  });
+}
+
+export function serializeStateForComparison(state) {
+  return JSON.stringify(state, function (key, value) {
+    if (this.type === 'video' && ['src', 'videoId', 'embeddedData'].includes(key)) return undefined;
+    return value;
   });
 }
 
