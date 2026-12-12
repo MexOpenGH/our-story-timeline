@@ -5,6 +5,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         const STORAGE_KEY = 'anata_relationship_timeline_v1';
         const MUSIC_STORAGE_KEY = `${STORAGE_KEY}_music_library`;
         const MUSIC_PREFERENCES_ID = '__playlist_preferences__';
+        const MAX_SHARED_MUSIC_BYTES = 50 * 1024 * 1024;
         const PENDING_SHARED_SYNC_KEY = `${STORAGE_KEY}_pending_shared_sync`;
         const CARD_TILT_MIGRATION_KEY = `${STORAGE_KEY}_card_tilt_upright_v1`;
         const firebaseConfigured = Boolean(
@@ -15,6 +16,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             && import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID
             && import.meta.env.VITE_FIREBASE_APP_ID
         );
+        const firebaseStorageConfigured = firebaseConfigured && Boolean(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET);
         const COLOR_THEMES = {
             rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
             ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
@@ -291,9 +293,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             }));
         }
 
-        function storeMusicFile(file) {
+        function storeMusicFile(file, id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`) {
             return openVideoDatabase().then(database => new Promise((resolve, reject) => {
-                const id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`;
                 const transaction = database.transaction('music', 'readwrite');
                 transaction.objectStore('music').put(file, id);
                 transaction.oncomplete = () => resolve(id);
@@ -416,7 +417,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const volume = Number(document.getElementById('musicVolume').value);
             try {
                 const preferences = {
-                    tracks: musicTracks.map(({ id, name }) => ({ id, name })),
+                    tracks: musicTracks.map(({ id, name, remote, path }) => ({ id, name, ...(remote ? { remote: true, path } : {}) })),
                     selectedTrackId: audio.dataset.trackId || '',
                     volume
                 };
@@ -441,22 +442,20 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             const volumeInput = document.getElementById('musicVolume');
             audio.volume = Number(volumeInput.value);
             let saved;
+            let migrateLegacyPreferences = false;
             try {
                 saved = await getStoredMusicPreferences();
                 if (!saved) {
                     const raw = localStorage.getItem(MUSIC_STORAGE_KEY);
                     saved = raw ? JSON.parse(raw) : null;
-                    if (saved) await saveMusicPreferences();
+                    migrateLegacyPreferences = Boolean(saved);
                 }
             } catch (error) {
                 console.error('Could not read the saved music playlist:', error);
                 showToast('Could not read the saved music playlist');
             }
 
-            if (!saved || !Array.isArray(saved.tracks)) {
-                renderMusicTrackList();
-                return;
-            }
+            if (!saved || !Array.isArray(saved.tracks)) saved = { tracks: [], selectedTrackId: '', volume: volumeInput.value };
 
             let missingTrack = false;
             let storageError = false;
@@ -474,12 +473,28 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                     musicTracks.push({
                         id: savedTrack.id,
                         name: savedTrack.name,
-                        url: URL.createObjectURL(file)
+                        url: URL.createObjectURL(file),
+                        ...(savedTrack.remote && savedTrack.path ? { remote: true, path: savedTrack.path } : {})
                     });
                 } catch (error) {
                     console.error('Could not restore a saved music file:', error);
                     storageError = true;
                     missingTrack = true;
+                }
+            }
+
+            if (firebaseStorageConfigured) {
+                try {
+                    const service = await getFirebaseService();
+                    const sharedTracks = await service.loadSharedMusicTracks();
+                    sharedTracks.forEach(sharedTrack => {
+                        const localTrack = musicTracks.find(track => track.id === sharedTrack.id);
+                        if (localTrack) Object.assign(localTrack, { remote: true, path: sharedTrack.path });
+                        else musicTracks.push(sharedTrack);
+                    });
+                } catch (error) {
+                    console.error('Could not load the shared music playlist:', error);
+                    showToast('Could not load music from Firebase');
                 }
             }
 
@@ -504,9 +519,10 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                     showToast('Could not access saved music storage; reload and try again');
                 } else {
                     showToast('Some saved music was unavailable; add those tracks again');
-                    saveMusicPreferences();
+                    await saveMusicPreferences();
                 }
             }
+            if (migrateLegacyPreferences) await saveMusicPreferences();
         }
 
         async function playBackgroundMusic() {
@@ -531,13 +547,30 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             let lastAddedTrackId = '';
             let failedCount = 0;
+            let needsStorageSetup = false;
             for (const file of validFiles) {
                 try {
-                    const id = await storeMusicFile(file);
-                    musicTracks.push({ id, name: file.name, url: URL.createObjectURL(file) });
+                    const id = `music_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+                    let sharedTrack = null;
+                    if (firebaseConfigured && !firebaseStorageConfigured) needsStorageSetup = true;
+                    if (firebaseStorageConfigured) {
+                        if (file.size > MAX_SHARED_MUSIC_BYTES) {
+                            throw new Error('Music files must be 50 MB or smaller to sync.');
+                        }
+                        const service = await getFirebaseService();
+                        sharedTrack = await service.uploadSharedMusicTrack(id, file, file.name);
+                    }
+                    await storeMusicFile(file, id);
+                    musicTracks.push({
+                        id,
+                        name: file.name,
+                        url: URL.createObjectURL(file),
+                        ...(sharedTrack ? { remote: true, path: sharedTrack.path } : {})
+                    });
                     lastAddedTrackId = id;
                 } catch (error) {
                     console.error('Could not add a music file:', error);
+                    if (error.message.includes('50 MB or smaller')) showToast(error.message);
                     failedCount += 1;
                 }
             }
@@ -545,6 +578,9 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             renderMusicTrackList();
             if (lastAddedTrackId) selectMusicTrack(lastAddedTrackId);
             else if (failedCount) showToast('Could not save the selected music');
+            if (needsStorageSetup && lastAddedTrackId) {
+                showToast('Saved on this device. Add Firebase Storage bucket settings to sync music.');
+            }
             if (failedCount && lastAddedTrackId) {
                 showToast(`${failedCount} music file${failedCount === 1 ? '' : 's'} could not be saved`);
             }
@@ -624,6 +660,10 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             if (index === -1) return;
             const [track] = musicTracks.splice(index, 1);
             try {
+                if (track.remote && firebaseStorageConfigured) {
+                    const service = await getFirebaseService();
+                    await service.deleteSharedMusicTrack(track.id, track.path);
+                }
                 await deleteStoredMusicFile(track.id);
             } catch (error) {
                 musicTracks.splice(index, 0, track);
