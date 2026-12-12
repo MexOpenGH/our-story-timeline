@@ -161,14 +161,14 @@
 
                 <div class="pt-3 flex justify-end gap-3">
                     <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">
-                        Save Changes
+                        Apply Changes
                     </button>
                 </div>
             </form>
 
             <!-- TAB 3: Manage / Delete Memories -->
             <div id="manageMemoriesTab" class="hidden space-y-3">
-                <p class="text-xs text-sand/75 mb-3">Edit, reorder, or remove memories below. Changes are automatically saved in your browser.</p>
+                <p class="text-xs text-sand/75 mb-3">Edit, reorder, or remove memories below.</p>
                 <div id="manageList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
                 <form id="editMilestoneForm" onsubmit="handleSaveMilestone(event)" class="hidden space-y-4 mt-4 rounded-2xl border border-rosegold/25 bg-obsidian/60 p-4">
                     <input type="hidden" id="editMilestoneIndex">
@@ -270,7 +270,7 @@
                         <div id="editImagePreview" class="image-preview-frame" aria-live="polite"></div>
                     </div>
                     <div class="flex justify-end">
-                        <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">Save Memory</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-rosegold text-obsidian font-medium text-xs uppercase tracking-wider hover:bg-amberGlow transition-colors">Apply Memory</button>
                     </div>
                 </form>
                 <div class="pt-4 border-t border-cream/10 flex justify-between items-center">

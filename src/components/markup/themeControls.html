@@ -27,7 +27,13 @@
             <label for="backgroundMusicFile" class="music-control cursor-pointer rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-cream transition-colors hover:border-rosegold hover:text-rosegold">
                 Add music
             </label>
-            <input id="backgroundMusicFile" type="file" accept="audio/*" class="hidden" onchange="loadBackgroundMusic(event)">
+            <input id="backgroundMusicFile" type="file" accept="audio/*" multiple class="hidden" onchange="loadBackgroundMusic(event)">
+            <select id="musicTrackList" class="music-control max-w-32 rounded-full border border-cream/15 bg-obsidian px-2 py-2 text-[10px] text-cream" onchange="selectMusicTrack(this.value)" aria-label="Music list">
+                <option value="">Music list</option>
+            </select>
+            <button type="button" class="music-control rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-red-300 hover:text-red-300" onclick="removeCurrentMusicTrack()" aria-label="Remove selected music">
+                Remove
+            </button>
             <button id="musicToggleButton" type="button" class="music-control rounded-full border border-cream/15 px-3 py-2 text-[10px] uppercase tracking-wider text-sand transition-colors hover:border-rosegold hover:text-cream" onclick="toggleBackgroundMusic()" disabled aria-label="Play background music">
                 Play
             </button>

@@ -1,8 +1,6 @@
 import { DEFAULT_DATA } from '../data/defaultTimeline.js';
-import { archivePreviousVersion, serializeState } from '../utils/historyStore.js';
 // Exact Starting Timestamp: June 21, 2023 at 22:15:00
         const START_TIMESTAMP = new Date(2023, 5, 21, 22, 15, 0).getTime(); // Month is 0-indexed (5 = June)
-        const STORAGE_KEY = 'anata_relationship_timeline_v1';
         const COLOR_THEMES = {
             rose: { background: '#0D0B0A', surface: '#161210', accent: '#D8A48F', secondary: '#E6B88A', border: '#3B2E29' },
             ocean: { background: '#081116', surface: '#101F27', accent: '#78B7C9', secondary: '#A6DDE6', border: '#24404A' },
@@ -54,54 +52,20 @@ import { archivePreviousVersion, serializeState } from '../utils/historyStore.js
         let photoViewerCloseTimer = null;
         let photoViewerClosing = false;
         let currentMusicObjectUrl = null;
+        let musicTracks = [];
         let videoDatabasePromise = null;
         let timelineObserver = null;
 
 
         let appState = loadState();
-        let persistedState = serializeState(appState);
-        let saveQueue = Promise.resolve();
         let photoViewerState = null;
 
         function loadState() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    return JSON.parse(saved);
-                }
-            } catch (e) {
-                console.warn('Could not read localStorage:', e);
-            }
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
 
         function saveState() {
-            const nextState = serializeState(appState);
-            if (nextState === persistedState) return saveQueue;
-
-            saveQueue = saveQueue.then(async () => {
-                if (nextState === persistedState) return;
-
-                try {
-                    await archivePreviousVersion(persistedState, nextState);
-                } catch (error) {
-                    console.error('Could not archive the previous version:', error);
-                    showToast('Could not save changes — version history is unavailable');
-                    return;
-                }
-
-                try {
-                    localStorage.setItem(STORAGE_KEY, nextState);
-                    persistedState = nextState;
-                } catch (error) {
-                    console.error('Could not save timeline data:', error);
-                    showToast('Could not save this memory — browser storage is full');
-                }
-            }).catch(error => {
-                console.error('Could not save timeline changes:', error);
-                showToast('Could not save changes — check browser storage');
-            });
-            return saveQueue;
+            return;
         }
 
         function openVideoDatabase() {
@@ -232,23 +196,70 @@ import { archivePreviousVersion, serializeState } from '../utils/historyStore.js
         }
 
         function loadBackgroundMusic(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            if (file.type && !file.type.startsWith('audio/')) {
-                showToast('Choose a supported audio file');
+            const files = Array.from(event.target.files || []);
+            const validFiles = files.filter(file => !file.type || file.type.startsWith('audio/'));
+            if (!validFiles.length) {
+                showToast('Choose supported audio files');
                 event.target.value = '';
                 return;
             }
 
+            validFiles.forEach(file => {
+                musicTracks.push({
+                    id: `music_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+                    name: file.name,
+                    url: URL.createObjectURL(file)
+                });
+            });
+            renderMusicTrackList();
+            selectMusicTrack(musicTracks[musicTracks.length - 1].id);
+            event.target.value = '';
+        }
+
+        function renderMusicTrackList() {
+            const select = document.getElementById('musicTrackList');
+            if (!select) return;
+            select.innerHTML = [
+                '<option value="">Music list</option>',
+                ...musicTracks.map(track => `<option value="${track.id}">${escapeHtml(track.name)}</option>`)
+            ].join('');
+        }
+
+        function selectMusicTrack(trackId) {
             const audio = document.getElementById('backgroundMusic');
+            const track = musicTracks.find(item => item.id === trackId);
+            if (!track) {
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load();
+                delete audio.dataset.trackId;
+                document.getElementById('musicTrackName').textContent = '';
+                document.getElementById('musicTrackList').value = '';
+                document.getElementById('musicToggleButton').disabled = true;
+                return;
+            }
+
             if (currentMusicObjectUrl) URL.revokeObjectURL(currentMusicObjectUrl);
-            currentMusicObjectUrl = URL.createObjectURL(file);
-            audio.src = currentMusicObjectUrl;
+            currentMusicObjectUrl = track.url;
+            audio.dataset.trackId = track.id;
+            audio.src = track.url;
             audio.volume = Number(document.getElementById('musicVolume').value);
-            document.getElementById('musicTrackName').textContent = file.name;
+            document.getElementById('musicTrackName').textContent = track.name;
+            document.getElementById('musicTrackList').value = track.id;
             document.getElementById('musicToggleButton').disabled = false;
             audio.load();
             playBackgroundMusic();
+        }
+
+        function removeCurrentMusicTrack() {
+            const audio = document.getElementById('backgroundMusic');
+            const trackId = audio.dataset.trackId;
+            const index = musicTracks.findIndex(track => track.id === trackId);
+            if (index === -1) return;
+            URL.revokeObjectURL(musicTracks[index].url);
+            musicTracks.splice(index, 1);
+            renderMusicTrackList();
+            selectMusicTrack('');
         }
 
         function toggleBackgroundMusic() {
@@ -1637,7 +1648,9 @@ import { archivePreviousVersion, serializeState } from '../utils/historyStore.js
             openStoryCardDetail,
             removeMilestonePhoto,
             removePreviewImage,
+            removeCurrentMusicTrack,
             resetToDefaultTimeline,
+            selectMusicTrack,
             selectImageOrientation,
             selectImageStyle,
             selectTimelineSide,
