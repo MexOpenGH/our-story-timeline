@@ -36,7 +36,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             body: '#C8BBAE'
         };
         const STORY_CARD_COLOR_VARIABLES = {
-            background: '--story-page-bg',
+            background: '--story-card-background',
             surface: '--story-card-surface',
             border: '--story-card-border',
             accent: '--story-card-accent',
@@ -582,31 +582,28 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             };
         }
 
-        function applyStoryCardCustomization(card, item, index) {
+        function applyStoryCardCustomization(card, item) {
             const colors = normalizeStoryCardColors(item);
             const fonts = normalizeStoryCardFonts(item);
             const settings = normalizeImageSettings(item);
-            document.documentElement.style.setProperty(STORY_CARD_COLOR_VARIABLES.background, colors.background);
             Object.keys(STORY_CARD_COLOR_VARIABLES).forEach(key => {
                 card.style.setProperty(STORY_CARD_COLOR_VARIABLES[key], colors[key]);
             });
             card.style.setProperty('--story-card-heading-font', STORY_CARD_FONTS.heading[fonts.heading]);
             card.style.setProperty('--story-card-body-font', STORY_CARD_FONTS.body[fonts.body]);
             card.style.setProperty('--card-tilt', `${settings.cardTilt}deg`);
-            if (index === 0) document.body.style.backgroundColor = 'var(--story-page-bg)';
         }
 
         function renderStoryCardCustomizer(item, settings, index) {
-            if (index !== 0) return '';
             const colors = normalizeStoryCardColors(item);
             const fonts = normalizeStoryCardFonts(item);
             const angleControls = [
-                { key: 'imageRotation', label: 'Image rotate', value: settings.rotation, limit: IMAGE_ANGLE_LIMITS.rotation },
-                { key: 'imageSkew', label: 'Image skew', value: settings.skew, limit: IMAGE_ANGLE_LIMITS.skew },
+                { key: 'imageRotation', label: 'Media rotate', value: settings.rotation, limit: IMAGE_ANGLE_LIMITS.rotation },
+                { key: 'imageSkew', label: 'Media skew', value: settings.skew, limit: IMAGE_ANGLE_LIMITS.skew },
                 { key: 'cardTilt', label: 'Card tilt', value: settings.cardTilt, limit: IMAGE_ANGLE_LIMITS.cardTilt }
             ];
             const colorLabels = {
-                background: 'Page background',
+                background: 'Card background',
                 surface: 'Card surface',
                 border: 'Border',
                 accent: 'Accent / badge',
@@ -619,7 +616,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             };
 
             return `
-                <details class="story-card-customizer mt-5" onclick="event.stopPropagation()">
+                <details class="story-card-customizer mt-5" data-story-customizer-index="${index}" onclick="event.stopPropagation()">
                     <summary class="text-[10px] uppercase tracking-[0.2em]">Customize this card <span aria-hidden="true">+</span></summary>
                     <div class="story-card-customizer__panel mt-3 space-y-4 rounded-2xl p-4" onclick="event.stopPropagation()">
                         <div>
@@ -634,8 +631,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                             </div>
                         </div>
                         <div>
-                            <span class="mb-2 block text-[10px] uppercase tracking-[0.18em]">Photo orientation</span>
-                            <div class="flex gap-2" role="group" aria-label="Story card photo orientation">
+                            <span class="mb-2 block text-[10px] uppercase tracking-[0.18em]">Media orientation</span>
+                            <div class="flex gap-2" role="group" aria-label="Story card media orientation">
                                 <button type="button" class="image-orientation-option${settings.orientation === 'landscape' ? ' is-active' : ''}" aria-pressed="${settings.orientation === 'landscape'}" onclick="event.stopPropagation(); updateStoryCardSetting(${index}, 'orientation', 'landscape')">Landscape · 16:9</button>
                                 <button type="button" class="image-orientation-option${settings.orientation === 'portrait' ? ' is-active' : ''}" aria-pressed="${settings.orientation === 'portrait'}" onclick="event.stopPropagation(); updateStoryCardSetting(${index}, 'orientation', 'portrait')">Portrait · 4:5</button>
                             </div>
@@ -678,7 +675,6 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function updateStoryCardSetting(index, key, value) {
-            if (index !== 0) return;
             const item = appState.milestones[index];
             if (!item) return;
             const structuralChange = key === 'galleryStyle' || key === 'orientation';
@@ -693,7 +689,8 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
                 item.imageRotation = settings.rotation;
                 item.imageSkew = settings.skew;
                 item.cardTilt = settings.cardTilt;
-                const output = document.querySelector(`[data-story-angle-output="${key}"]`);
+                const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
+                const output = card?.querySelector(`[data-story-angle-output="${key}"]`);
                 if (output) output.value = `${settings[key === 'imageRotation' ? 'rotation' : key === 'imageSkew' ? 'skew' : 'cardTilt']}°`;
             } else {
                 return;
@@ -701,16 +698,16 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             saveState();
             if (structuralChange) {
-                const customizerWasOpen = document.querySelector('.story-card-customizer')?.open || false;
+                const customizerWasOpen = document.querySelector(`.story-card-customizer[data-story-customizer-index="${index}"]`)?.open || false;
                 renderTimeline();
-                const customizer = document.querySelector('.story-card-customizer');
+                const customizer = document.querySelector(`.story-card-customizer[data-story-customizer-index="${index}"]`);
                 if (customizer && customizerWasOpen) customizer.open = true;
                 return;
             }
 
-            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
+            const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
             if (!card) return;
-            applyStoryCardCustomization(card, item, index);
+            applyStoryCardCustomization(card, item);
             const settings = normalizeImageSettings(item);
             card.querySelectorAll('.memory-gallery__photo[data-photo-index]').forEach(photo => {
                 photo.style.cssText = photoTransformStyle(settings, Number(photo.dataset.photoIndex));
@@ -718,24 +715,24 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
         }
 
         function updateStoryCardColor(index, key, value) {
-            if (index !== 0 || !Object.prototype.hasOwnProperty.call(STORY_CARD_COLOR_VARIABLES, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
+            if (!Object.prototype.hasOwnProperty.call(STORY_CARD_COLOR_VARIABLES, key) || !/^#[0-9a-f]{6}$/i.test(value)) return;
             const item = appState.milestones[index];
             if (!item) return;
             item.storyCardColors = normalizeStoryCardColors(item);
             item.storyCardColors[key] = value;
-            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
-            if (card) applyStoryCardCustomization(card, item, index);
+            const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
+            if (card) applyStoryCardCustomization(card, item);
             saveState();
         }
 
         function updateStoryCardFont(index, type, value) {
-            if (index !== 0 || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS, type) || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
+            if (!Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS, type) || !Object.prototype.hasOwnProperty.call(STORY_CARD_FONTS[type], value)) return;
             const item = appState.milestones[index];
             if (!item) return;
             item.storyCardFonts = normalizeStoryCardFonts(item);
             item.storyCardFonts[type] = value;
-            const card = document.querySelector('.memory-story-card[data-story-detail-index="0"]');
-            if (card) applyStoryCardCustomization(card, item, index);
+            const card = document.querySelector(`.memory-story-card[data-story-card-index="${index}"]`);
+            if (card) applyStoryCardCustomization(card, item);
             saveState();
         }
 
@@ -1045,7 +1042,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
                     <!-- Card Content Column -->
                     <div class="${cardColumnClasses}">
-                        <div class="group memory-story-card memory-story-card--${imageSettings.galleryStyle} editorial-glass rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.55)] hover:border-rosegold/40" ${storyDetailAttrs} onclick="openStoryCardDetail(event, ${index})" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault();openPhotoViewer(${index}, 0)}" style="--card-tilt:${imageSettings.cardTilt}deg;">
+                        <div class="group memory-story-card memory-story-card--${imageSettings.galleryStyle} editorial-glass rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.55)] hover:border-rosegold/40" data-story-card-index="${index}" ${storyDetailAttrs} onclick="openStoryCardDetail(event, ${index})" onkeydown="if(event.target === this && (event.key === 'Enter' || event.key === ' ')){event.preventDefault();openPhotoViewer(${index}, 0)}" style="--card-tilt:${imageSettings.cardTilt}deg;">
                             
                             <!-- Photographic / Atmospheric Frame -->
                             <div class="memory-media-frame ${mediaFrameStyle} border-b border-cream/10">
@@ -1096,7 +1093,7 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
                 container.appendChild(article);
                 const storyCard = article.querySelector('.memory-story-card');
-                if (index === 0) applyStoryCardCustomization(storyCard, item, index);
+                applyStoryCardCustomization(storyCard, item);
             });
 
             setupScrollObservers();

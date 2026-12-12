@@ -520,7 +520,8 @@
             background: #211a17;
         }
 
-        .memory-gallery__photo img {
+        .memory-gallery__photo img,
+        .memory-gallery__photo video {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -554,7 +555,7 @@
             transition: transform var(--gallery-motion) cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow var(--gallery-motion) ease, border-color var(--gallery-motion) ease;
             transform: rotate(var(--card-tilt, -2deg));
             border: 1px solid var(--story-card-border);
-            background-color: var(--story-card-surface);
+            background-color: var(--story-card-background, var(--story-card-surface));
         }
 
         .memory-story-card:hover {
