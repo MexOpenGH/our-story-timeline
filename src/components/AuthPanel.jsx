@@ -88,7 +88,7 @@ export default function AuthPanel() {
   }
 
   return (
-    <div className="fixed right-4 top-4 z-[60] sm:right-6 sm:top-5">
+    <div className="fixed left-4 top-16 z-[60] sm:left-8 sm:top-20">
       {user ? (
         <div className="flex items-center gap-2">
           <span className="hidden max-w-44 truncate rounded-full border border-cream/10 bg-obsidian/80 px-3 py-2 text-xs text-sand/80 backdrop-blur sm:inline">
