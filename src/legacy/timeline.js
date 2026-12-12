@@ -1417,13 +1417,19 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             input.disabled = true;
             updateImagePreview(prefix);
             try {
-                const images = await Promise.all(files.map(readMediaFile));
+                const results = await Promise.allSettled(files.map(readMediaFile));
                 if (version !== editorPreviewVersion[prefix]) return;
+                const images = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+                const failedFiles = results.filter(result => result.status === 'rejected');
+                if (!images.length) throw failedFiles[0]?.reason || new Error('Could not import the selected media.');
                 editorPreviewImages[prefix] = editorPreviewImages[prefix].concat(images).slice(0, 3);
                 editorPreviewPending[prefix] = false;
                 input.disabled = false;
                 input.value = '';
                 updateImagePreview(prefix);
+                if (failedFiles.length) {
+                    showToast(`${failedFiles.length} file${failedFiles.length === 1 ? '' : 's'} could not be imported. Choose JPG, PNG, WebP, or MP4.`);
+                }
             } catch (error) {
                 if (version !== editorPreviewVersion[prefix]) return;
                 editorPreviewPending[prefix] = false;
@@ -1832,39 +1838,50 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
             }
         }
 
-        function readImageFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(reader.error || new Error('Could not read photo.'));
-                reader.onabort = () => reject(new Error('Photo reading was cancelled.'));
-                reader.onload = () => {
-                    const image = new Image();
-                    image.onerror = () => reject(new Error(`Could not decode ${file.name}.`));
-                    image.onload = () => {
-                        try {
-                            const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
-                            const canvas = document.createElement('canvas');
-                            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-                            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-                            const context = canvas.getContext('2d');
-                            if (!context) throw new Error('Could not prepare photo for saving.');
-                            // Keep transparent images on the timeline's dark background while compressing them.
-                            context.fillStyle = '#0D0B0A';
-                            context.fillRect(0, 0, canvas.width, canvas.height);
-                            context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                            resolve(canvas.toDataURL('image/jpeg', 0.82));
-                        } catch (error) {
-                            reject(error);
-                        }
-                    };
-                    image.src = reader.result;
-                };
-                reader.readAsDataURL(file);
-            });
+        async function readImageFile(file) {
+            let bitmap = null;
+            let imageUrl = '';
+            let source;
+            try {
+                if (typeof createImageBitmap === 'function') {
+                    try {
+                        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                    } catch {
+                        // Fall back to the browser's image element decoder on devices without bitmap support.
+                    }
+                }
+                if (bitmap) {
+                    source = bitmap;
+                } else {
+                    imageUrl = URL.createObjectURL(file);
+                    source = await new Promise((resolve, reject) => {
+                        const image = new Image();
+                        image.onload = () => resolve(image);
+                        image.onerror = () => reject(new Error(`Could not open ${file.name}. On this phone, choose a JPG, PNG, or WebP photo.`));
+                        image.src = imageUrl;
+                    });
+                }
+
+                const scale = Math.min(1, 1600 / Math.max(source.width || source.naturalWidth, source.height || source.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round((source.width || source.naturalWidth) * scale));
+                canvas.height = Math.max(1, Math.round((source.height || source.naturalHeight) * scale));
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('Could not prepare photo for saving.');
+                context.fillStyle = '#0D0B0A';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(source, 0, 0, canvas.width, canvas.height);
+                const compressed = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+                if (!compressed) throw new Error('Could not compress this photo on your device.');
+                return await readBlobAsDataUrl(compressed);
+            } finally {
+                if (bitmap) bitmap.close();
+                if (imageUrl) URL.revokeObjectURL(imageUrl);
+            }
         }
 
         async function readMediaFile(file) {
-            if (file.type.startsWith('image/')) {
+            if (file.type.startsWith('image/') || /\.(jpe?g|png|gif|webp|bmp|avif|heic|heif)$/i.test(file.name)) {
                 return readImageFile(file);
             }
             if (file.type === 'video/mp4' || /\.mp4$/i.test(file.name)) {
@@ -2004,13 +2021,13 @@ import { serializeState, serializeStateForComparison } from '../utils/historySto
 
             appState.milestones.forEach((m, idx) => {
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-3 bg-obsidian/70 border border-cream/10 rounded-xl px-4 py-3';
+                row.className = 'manage-memory-row flex items-center justify-between gap-3 bg-obsidian/70 border border-cream/10 rounded-xl px-4 py-3';
                 row.innerHTML = `
-                    <div class="pr-4 min-w-0 flex-1">
+                    <div class="manage-memory-row__identity pr-4 min-w-0 flex-1">
                         <div class="text-[11px] font-mono text-rosegold">${escapeHtml(m.dateDisplay)}</div>
                         <div class="text-sm text-cream font-medium truncate">${escapeHtml(m.title)}</div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="manage-memory-row__actions flex items-center gap-1.5 shrink-0">
                         <button onclick="moveMilestone(${idx}, -1)" title="Move up" ${idx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&uarr;</button>
                         <button onclick="moveMilestone(${idx}, 1)" title="Move down" ${idx === appState.milestones.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-full border border-cream/10 text-sand hover:text-cream hover:border-rosegold/40 disabled:opacity-30 disabled:cursor-not-allowed">&darr;</button>
                         <button type="button" onclick="openMilestoneEdit(${idx})" class="memory-action-control memory-action-control--compact">Edit</button>

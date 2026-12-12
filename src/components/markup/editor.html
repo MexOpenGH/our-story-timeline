@@ -1,11 +1,11 @@
-<div id="editorModal" class="windows-slide-overlay fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/85 backdrop-blur-md">
-        <div class="windows-slide-panel bg-espresso border border-cream/15 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-cream/10 pb-4 mb-6">
+<div id="editorModal" class="editor-modal windows-slide-overlay fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/85 backdrop-blur-md">
+        <div class="editor-modal__panel windows-slide-panel bg-espresso border border-cream/15 rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl">
+            <div class="editor-modal__header flex items-center justify-between border-b border-cream/10 pb-4 mb-6">
                 <div>
-                    <span class="text-[11px] uppercase tracking-[0.25em] text-rosegold">Studio Mode</span>
-                    <h3 class="font-serif text-3xl text-cream">Personalize Your Timeline</h3>
+                    <span class="editor-modal__eyebrow text-[11px] uppercase tracking-[0.25em] text-rosegold">Studio Mode</span>
+                    <h3 class="editor-modal__title font-serif text-3xl text-cream">Personalize Your Timeline</h3>
                 </div>
-                <button onclick="closeEditorModal()" class="p-2 rounded-full hover:bg-cream/10 text-sand hover:text-cream transition-colors">
+                <button type="button" aria-label="Close editor" onclick="closeEditorModal()" class="editor-modal__close p-2 rounded-full hover:bg-cream/10 text-sand hover:text-cream transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -13,7 +13,7 @@
             </div>
 
             <!-- Tabs -->
-            <div class="flex gap-2 mb-6 bg-obsidian/60 p-1.5 rounded-full border border-cream/10">
+            <div class="editor-modal__tabs flex gap-2 mb-6 bg-obsidian/60 p-1.5 rounded-full border border-cream/10" role="group" aria-label="Timeline editor sections">
                 <button id="tabAddBtn" type="button" aria-pressed="true" onclick="switchEditorTab('add')" class="memory-action-control flex-1">
                     + Add Milestone
                 </button>
@@ -121,7 +121,7 @@
 
                 <div>
                     <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="newPhotoInput">Add Photos or MP4 Videos (Optional, up to 3 total)</label>
-                    <input type="file" id="newPhotoInput" accept="image/*,video/mp4" multiple onchange="handleMediaFileSelection('new')" class="w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:uppercase file:tracking-wider file:bg-rosegold/20 file:text-rosegold hover:file:bg-rosegold/30 cursor-pointer">
+                    <input type="file" id="newPhotoInput" accept="image/*,.heic,.heif,video/mp4" multiple onchange="handleMediaFileSelection('new')" class="memory-media-file-input w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:uppercase file:tracking-wider file:bg-rosegold/20 file:text-rosegold hover:file:bg-rosegold/30 cursor-pointer">
                     <p class="mt-1 text-[11px] text-sand/60">Choose photos and MP4 videos. Each selection adds to your preview; remove any item before saving.</p>
                 </div>
 
@@ -268,7 +268,7 @@
                     <div id="editStoryCardAppearance" class="sm:col-span-2"></div>
                     <div class="sm:col-span-2">
                         <label class="block text-xs uppercase tracking-wider text-sand mb-1.5" for="editMilestonePhoto">Add Photos or MP4 Videos (Optional, up to 3 total)</label>
-                        <input type="file" id="editMilestonePhoto" accept="image/*,video/mp4" multiple onchange="handleMediaFileSelection('edit')" class="w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rosegold/20 file:text-rosegold cursor-pointer">
+                        <input type="file" id="editMilestonePhoto" accept="image/*,.heic,.heif,video/mp4" multiple onchange="handleMediaFileSelection('edit')" class="memory-media-file-input w-full text-xs text-sand file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-rosegold/20 file:text-rosegold cursor-pointer">
                         <p class="mt-1 text-[11px] text-sand/60">New photos and videos are added to the current gallery. Remove individual items in the preview.</p>
                         <button type="button" id="removeMilestonePhotoBtn" onclick="removeMilestonePhoto()" class="mt-2 text-xs text-red-300 hover:text-red-200 underline">Remove all photos and videos</button>
                     </div>

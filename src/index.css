@@ -1169,6 +1169,124 @@
         }
 
         @media (max-width: 640px) {
+            #editorModal {
+                padding: 0.5rem;
+            }
+
+            #editorModal .editor-modal__panel {
+                width: 100%;
+                max-width: 42rem;
+                max-height: calc(100dvh - 1rem);
+                padding: 1rem;
+                border-radius: 1.25rem;
+                overscroll-behavior: contain;
+            }
+
+            #editorModal .editor-modal__header {
+                gap: 0.75rem;
+                padding-bottom: 0.75rem;
+                margin-bottom: 1rem;
+            }
+
+            #editorModal .editor-modal__eyebrow {
+                font-size: 0.6rem;
+                letter-spacing: 0.2em;
+            }
+
+            #editorModal .editor-modal__title {
+                max-width: 15rem;
+                font-size: clamp(1.45rem, 7vw, 2rem);
+                line-height: 1.15;
+            }
+
+            #editorModal .editor-modal__close {
+                flex: 0 0 auto;
+            }
+
+            #editorModal .editor-modal__tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                justify-content: stretch;
+                gap: 0.4rem;
+                overflow: visible;
+                margin-bottom: 1rem;
+                padding: 0.35rem;
+                border-radius: 1rem;
+            }
+
+            #editorModal .editor-modal__tabs > .memory-action-control {
+                min-width: 0;
+                min-height: 2.8rem;
+                flex: initial;
+                padding: 0.65rem 0.45rem;
+                font-size: 0.57rem;
+                line-height: 1.25;
+                white-space: normal;
+            }
+
+            #manageMemoriesTab #manageList {
+                max-height: min(42dvh, 24rem);
+                padding-right: 0.15rem;
+            }
+
+            .manage-memory-row {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                align-items: start;
+                gap: 0.75rem;
+            }
+
+            .manage-memory-row__identity {
+                width: 100%;
+                padding-right: 0;
+            }
+
+            .manage-memory-row__actions {
+                width: 100%;
+                flex-wrap: wrap;
+                justify-content: flex-start;
+                gap: 0.45rem;
+            }
+
+            .manage-memory-row__actions button {
+                min-height: 2.3rem;
+            }
+
+            .story-card-form-appearance {
+                padding: 0.75rem;
+            }
+
+            .story-card-form-colors {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.65rem 0.8rem;
+            }
+
+            .story-card-form-color {
+                gap: 0.5rem;
+                font-size: 0.68rem;
+            }
+
+            .story-card-form-color input[type="color"] {
+                width: 2.35rem;
+                height: 2.35rem;
+            }
+
+            .memory-media-file-input {
+                display: block;
+                min-height: 2.75rem;
+                max-width: 100%;
+                font-size: 0.72rem;
+            }
+
+            .memory-media-file-input::file-selector-button {
+                min-height: 2.5rem;
+                margin-right: 0.65rem;
+            }
+
+            #editMilestoneForm {
+                padding: 0.8rem;
+            }
+
             .memory-media-frame--triptych,
             .image-preview-frame--triptych {
                 aspect-ratio: 16 / 9;
