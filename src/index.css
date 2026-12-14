@@ -208,6 +208,20 @@ html:not([data-story-admin="true"]) [data-admin-only] {
             background-color: color-mix(in srgb, var(--theme-page-bg) 16%, transparent);
         }
 
+        .photo-viewer-close {
+            top: max(0.75rem, calc(env(safe-area-inset-top) + 0.5rem));
+            right: max(0.75rem, calc(env(safe-area-inset-right) + 0.5rem));
+            touch-action: manipulation;
+        }
+
+        @media (min-width: 640px) {
+            .photo-viewer-close {
+                position: absolute;
+                top: -3.5rem;
+                right: 0;
+            }
+        }
+
         .text-rosegold,
         .story-card-title:hover {
             color: var(--theme-accent) !important;
